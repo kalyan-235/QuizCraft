@@ -5,6 +5,7 @@ import app from "../app.js";
 import User from "../models/User.js";
 import Quiz from "../models/Quiz.js";
 import QuizSession from "../models/QuizSession.js";
+import Result from "../models/Result.js";
 import { createQuiz, updateQuiz } from "../controllers/quizController.js";
 import { createSession } from "../controllers/sessionController.js";
 
@@ -108,4 +109,33 @@ test("quiz creation is admin-only and teacher registration is disabled", async t
     body: JSON.stringify({ name: "Old Teacher", email: "teacher@example.com", password: "password1", role: "teacher" })
   });
   assert.equal(registration.status, 403);
+});
+
+test("admin overview counts students without querying unused teacher statistics", async t => {
+  const previousSecret = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = "test-secret";
+  t.after(() => {
+    if (previousSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = previousSecret;
+  });
+  t.mock.method(User, "findById", async id => ({ _id: id, role: "admin", isActive: true }));
+  t.mock.method(User, "countDocuments", async filter => {
+    assert.deepEqual(filter, { role: "student" });
+    return 3;
+  });
+  t.mock.method(Quiz, "countDocuments", async () => 2);
+  t.mock.method(QuizSession, "countDocuments", async (filter = {}) => filter.status === "COMPLETED" ? 1 : 0);
+  t.mock.method(Result, "find", () => ({ sort() { return this; }, limit() { return this; }, populate() { return this; }, lean: async () => [] }));
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise(resolve => server.once("listening", resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/admin/overview`, {
+    headers: { Authorization: `Bearer ${jwt.sign({ sub: "admin" }, process.env.JWT_SECRET)}` }
+  });
+  assert.equal(response.status, 200);
+  const { stats } = await response.json();
+  assert.equal(stats.students, 3);
+  assert.equal(stats.quizzes, 2);
+  assert.equal(stats.completedSessions, 1);
+  assert.equal("teachers" in stats, false);
 });

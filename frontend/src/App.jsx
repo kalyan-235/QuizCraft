@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
-import Teacher from "./pages/Teacher";
+import QuizManagement from "./pages/QuizManagement";
 import QuizBuilder from "./pages/QuizBuilder";
 import Join from "./pages/Join";
 import Host from "./pages/Host";
@@ -30,7 +30,7 @@ export default function App() {
     <Route path="/admin" element={<Protected roles={["admin"]}><Admin/></Protected>}/>
     <Route path="/admin/users" element={<Protected roles={["admin"]}><AdminUsers/></Protected>}/>
     <Route path="/admin/results/:sessionId" element={<Protected roles={["admin"]}><AdminResult/></Protected>}/>
-    <Route path="/admin/quizzes" element={<Protected roles={["admin"]}><Teacher/></Protected>}/>
+    <Route path="/admin/quizzes" element={<Protected roles={["admin"]}><QuizManagement/></Protected>}/>
     <Route path="/admin/quizzes/create" element={<Protected roles={["admin"]}><QuizBuilder/></Protected>}/>
     <Route path="/admin/quizzes/:id/edit" element={<Protected roles={["admin"]}><QuizBuilder/></Protected>}/>
     <Route path="/host/:sessionId" element={<Protected roles={["admin"]}><Host/></Protected>}/>

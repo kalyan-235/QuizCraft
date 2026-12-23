@@ -7,6 +7,7 @@ A MERN-stack classroom quiz application with role-based dashboards, PIN-based ro
 - **Student:** optional account registration/login or guest join using a Game PIN.
 
 Existing teacher accounts and quizzes remain in the database, but teacher login and hosting are disabled. Admins can manage and host the existing quizzes.
+Legacy `teacherId` database fields and `teacher:` Socket.IO event names remain for existing records and client compatibility; they do not enable a teacher role.
 
 ## Technology
 React + Vite, React Router, Axios, Node.js, Express, MongoDB/Mongoose, JWT, bcryptjs, Socket.IO.
@@ -38,7 +39,7 @@ Backend API: http://localhost:5000/api/health
 
 The frontend environment files currently point to the deployed Render API and Socket.IO server. Restart Vite after changing `frontend/.env`; to use a local backend instead, set `VITE_API_URL=http://localhost:5000/api` and `VITE_SOCKET_URL=http://localhost:5000`.
 
-For Vercel, use `frontend` as the root directory. The checked-in `frontend/.env.production` sets both Render endpoints for production builds; Vercel environment variables with the same names can override them. After deploying, add the exact Vercel origin to the Render backend's `CLIENT_URL` environment variable, for example `https://your-project.vercel.app,http://localhost:5173`, and restart/redeploy the backend. Both API requests and Socket.IO use this origin allowlist.
+For Vercel, use `frontend` as the root directory. The checked-in `frontend/.env.production` sets both Render endpoints for production builds; Vercel environment variables with the same names can override them. Set the Render backend's `CLIENT_URL` to a comma-separated list of exact frontend origins, for example `https://quiz-craft-liard.vercel.app,http://localhost:5173`, and restart/redeploy the backend. Both API requests and Socket.IO use this origin allowlist. Deployment-specific Vercel URLs are separate origins and must be added explicitly if needed. The frontend `vercel.json` enables direct links and refreshes on app routes.
 
 ## First admin
 Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `backend/.env`, then run `npm run seed:admin`. Admin registration is intentionally not public.

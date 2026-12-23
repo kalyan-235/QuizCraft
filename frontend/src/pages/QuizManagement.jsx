@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import api from "../services/api";
 import { Plus, ClipboardList, Play, BookOpen } from "lucide-react";
-export default function Teacher() {
+export default function QuizManagement() {
   const [quizzes, setQuizzes] = useState([]); const [error, setError] = useState("");
   async function load() { try { const { data } = await api.get("/quizzes"); setQuizzes(data.quizzes); } catch(e) { setError(e.response?.data?.message || "Could not load quizzes"); } }
   useEffect(() => { load(); }, []);

@@ -3,7 +3,6 @@
 *{box-sizing:border-box}body{margin:0;min-width:320px}button,input,textarea,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}
 .app-shell{min-height:100vh;--accent:#3158d8;--accent-dark:#2343b5;--soft:#edf2ff;--sidebar:#172554}
 .theme-admin{--accent:#4f46e5;--accent-dark:#3730a3;--soft:#eef2ff;--sidebar:#25236b}
-.theme-teacher{--accent:#059669;--accent-dark:#047857;--soft:#e8faf3;--sidebar:#064e3b}
 .theme-student{--accent:#2563eb;--accent-dark:#1d4ed8;--soft:#eaf2ff;--sidebar:#1e3a8a}
 .topbar{height:70px;background:#fff;border-bottom:1px solid #e8ebf2;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;position:sticky;top:0;z-index:5}
 .brand{font:800 21px Manrope;display:flex;align-items:center;gap:10px;letter-spacing:-.7px}.brand-mark{width:34px;height:34px;border-radius:11px;background:#263eaa;color:white;display:inline-grid;place-items:center;font:800 19px Manrope}

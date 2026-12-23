@@ -8,13 +8,13 @@ const router = Router();
 router.use(requireAuth, allowRoles("admin"));
 router.get("/overview", async (req, res, next) => {
  try {
-  const [teachers, students, quizzes, sessions, activeSessions, completedSessions, recentResults] = await Promise.all([
-    User.countDocuments({ role: "teacher" }), User.countDocuments({ role: "student" }),
+  const [students, quizzes, sessions, activeSessions, completedSessions, recentResults] = await Promise.all([
+    User.countDocuments({ role: "student" }),
     Quiz.countDocuments(), QuizSession.countDocuments(), QuizSession.countDocuments({ status: "ACTIVE" }),
     QuizSession.countDocuments({ status: "COMPLETED" }),
     Result.find().sort({ completedAt: -1 }).limit(20).populate("quizId", "title").lean()
   ]);
-  res.json({ stats: { teachers, students, quizzes, sessions, activeSessions, completedSessions }, recentResults: recentResults.map(result => ({ sessionId: result.sessionId, title: result.quizId?.title || "Unavailable quiz", completedAt: result.completedAt, players: result.leaderboard.length, winner: result.leaderboard[0]?.displayName || null })) });
+  res.json({ stats: { students, quizzes, sessions, activeSessions, completedSessions }, recentResults: recentResults.map(result => ({ sessionId: result.sessionId, title: result.quizId?.title || "Unavailable quiz", completedAt: result.completedAt, players: result.leaderboard.length, winner: result.leaderboard[0]?.displayName || null })) });
  } catch (error) { next(error); }
 });
 router.get("/users", async (req, res) => {
