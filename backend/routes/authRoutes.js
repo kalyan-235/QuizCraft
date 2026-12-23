@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { body } from "express-validator";
+import { register, login, me } from "../controllers/authController.js";
+import { requireAuth } from "../middleware/auth.js";
+const router = Router();
+const emailRule = body("email").isEmail().withMessage("Enter a valid email");
+router.post("/register", [body("name").trim().isLength({ min: 2, max: 80 }), emailRule, body("password").isLength({ min: 8 }).withMessage("Password must contain at least 8 characters")], register);
+router.post("/login", [emailRule, body("password").notEmpty()], login);
+router.get("/me", requireAuth, me);
+export default router;

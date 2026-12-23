@@ -1,0 +1,66 @@
+import { useEffect, useState } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
+import Layout from "../components/Layout";
+import Leaderboard from "../components/Leaderboard";
+import QuestionResults from "../components/QuestionResults";
+import { createSocket } from "../socket/socket";
+export default function Host() {
+  const { sessionId } = useParams(); const [params] = useSearchParams(); const pin = params.get("pin");
+  const [socket, setSocket] = useState(null); const [connected, setConnected] = useState(false); const [players, setPlayers] = useState([]); const [requests, setRequests] = useState([]); const [deciding, setDeciding] = useState(""); const [question, setQuestion] = useState(null); const [results, setResults] = useState(null); const [canNext, setCanNext] = useState(false); const [autoAdvance, setAutoAdvance] = useState(false); const [autoBusy, setAutoBusy] = useState(false); const [leaderboard, setLeaderboard] = useState([]); const [status, setStatus] = useState("WAITING"); const [error, setError] = useState("");
+  useEffect(() => {
+    const s = createSocket(); setSocket(s);
+    let version = 0;
+    function syncRoom() {
+      const currentVersion = version;
+      s.timeout(10000).emit("teacher:host", { sessionId }, (err, r) => {
+        if (err || !r?.ok) { setConnected(false); setError(err ? "Could not connect to the room. Please retry." : r.message); return; }
+        if (currentVersion !== version) { syncRoom(); return; }
+        setPlayers(r.players); setRequests(r.requests); setStatus(r.status); setQuestion(r.question); setResults(r.results); setCanNext(!!r.question && r.results?.index === r.question.index); setAutoAdvance(r.autoAdvance); if (r.leaderboard) setLeaderboard(r.leaderboard); setConnected(true); setError("");
+      });
+    }
+    s.on("connect", syncRoom);
+    s.on("disconnect", () => { setConnected(false); setError("Connection lost. Reconnecting..."); });
+    s.on("connect_error", () => { setConnected(false); setError("Could not connect to the room."); });
+    s.on("join-request", p => { version++; setRequests(old => old.some(item => item._id === p._id) ? old : [...old, p]); });
+    s.on("request-decided", ({ participant, approvalStatus }) => {
+      version++;
+      setRequests(old => old.filter(p => p._id !== participant._id));
+      if (approvalStatus === "APPROVED") setPlayers(old => old.some(p => p._id === participant._id) ? old : [...old, participant]);
+    });
+    s.on("new-question", q => { version++; setQuestion(q); setCanNext(false); setStatus("ACTIVE"); });
+    s.on("question-ended", data => { version++; setResults(data); setCanNext(true); });
+    s.on("auto-advance-changed", ({ enabled }) => { version++; setAutoAdvance(enabled); });
+    s.on("leaderboard-update", rows => { version++; setLeaderboard(rows); });
+    s.on("quiz-completed", rows => { version++; setLeaderboard(rows); setStatus("COMPLETED"); });
+    s.on("session-error", ({ message }) => setError(message));
+    return () => s.disconnect();
+  }, [sessionId]);
+  function decide(participantId, approve) {
+    setDeciding(participantId); setError("");
+    socket.timeout(10000).emit("teacher:decide", { sessionId, participantId, approve }, (err, r) => {
+      setDeciding("");
+      if (err || !r?.ok) setError(err ? "Could not send decision. Please retry." : r.message);
+    });
+  }
+  function start() { socket?.timeout(10000).emit("teacher:start", { sessionId }, (err, r) => { if (err || !r?.ok) setError(err ? "Could not start quiz. Please retry." : r.message); }); }
+  function next() { socket?.timeout(10000).emit("teacher:next", { sessionId, questionIndex: question.index }, (err, r) => { if (err || !r?.ok) setError(err ? "Could not advance question. Please retry." : r.message); }); }
+  function toggleAuto(enabled) {
+    setAutoBusy(true);
+    socket.timeout(10000).emit("teacher:auto-advance", { sessionId, enabled }, (err, r) => {
+      setAutoBusy(false);
+      if (err || !r?.ok) setError(err ? "Could not change auto-next. Please retry." : r.message);
+    });
+  }
+  return <Layout role="teacher"><div className="page-heading"><div><span className="eyebrow">LIVE HOST CONTROL</span><h1>Quiz room</h1><p>Share this PIN with your students.</p></div><div className="pin-display"><span>GAME PIN</span><b>{pin}</b></div></div>{error && <div className="alert">{error}</div>}
+    <div className="panel host-panel"><div className="section-heading"><h2>{status === "WAITING" ? "Waiting room" : status === "ACTIVE" ? "Quiz in progress" : "Quiz completed"}</h2><span className="status-pill">{status}</span></div>
+      {status !== "COMPLETED" && <label className="auto-next"><input type="checkbox" checked={autoAdvance} disabled={!connected || autoBusy} onChange={e => toggleAuto(e.target.checked)}/> Automatically move to the next question when time ends</label>}
+      {status === "WAITING" && <><p className="muted">Accept students before starting the quiz.</p>
+        {requests.length > 0 && <div className="join-requests"><h3>Join requests ({requests.length})</h3>{requests.map(p => <div className="join-request" key={p._id}><b>{p.displayName}</b><div><button className="button button-small button-outline" disabled={!connected || !!deciding} onClick={() => decide(p._id, false)}>Decline</button> <button className="button button-small button-primary" disabled={!connected || !!deciding} onClick={() => decide(p._id, true)}>Accept</button></div></div>)}</div>}
+        <div className="player-chips">{players.map(p => <span key={p._id}>{p.displayName}</span>)}</div><button className="button button-primary" disabled={!connected || requests.length > 0 || !!deciding} onClick={start}>Start quiz</button></>}
+      {question && status === "ACTIVE" && <><h2>{question.text}</h2>{question.imageUrl && <img className="question-preview" src={question.imageUrl} alt="Quiz question"/>}<p className="muted">Question {question.index + 1} of {question.total} · {question.timeLimit} seconds</p><button className="button button-primary" disabled={!connected || !canNext} onClick={next}>Next question</button>{!canNext && <p className="muted">Next is available when the timer ends.</p>}</>}
+      {status === "COMPLETED" && <h2>Great work! The quiz has finished.</h2>}
+    </div>
+    <div className="panel"><h2>{status === "COMPLETED" ? "Final leaderboard" : "Live leaderboard"}</h2>{leaderboard.length ? <Leaderboard rows={leaderboard} final={status === "COMPLETED"}/> : <p className="muted">Leaderboard will appear after the first question.</p>}</div>
+    <QuestionResults results={results}/>
+  </Layout>;
+}

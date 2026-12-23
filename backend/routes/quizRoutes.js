@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { requireAuth, allowRoles } from "../middleware/auth.js";
+import { createQuiz, listQuizzes, getQuiz, updateQuiz, deleteQuiz } from "../controllers/quizController.js";
+const router = Router();
+router.use(requireAuth);
+router.get("/", allowRoles("teacher", "admin"), listQuizzes);
+router.post("/", allowRoles("teacher"), createQuiz);
+router.get("/:id", allowRoles("teacher", "admin"), getQuiz);
+router.put("/:id", allowRoles("teacher"), updateQuiz);
+router.delete("/:id", allowRoles("teacher"), deleteQuiz);
+export default router;

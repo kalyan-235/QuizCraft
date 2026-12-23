@@ -1,0 +1,20 @@
+import express from "express";
+import cors from "cors";
+import rateLimit from "express-rate-limit";
+import authRoutes from "./routes/authRoutes.js";
+import quizRoutes from "./routes/quizRoutes.js";
+import sessionRoutes from "./routes/sessionRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import { notFound, errorHandler } from "./middleware/errors.js";
+
+const app = express();
+app.use(cors({ origin: process.env.CLIENT_URL?.split(",") || "http://localhost:5173" }));
+app.use(express.json({ limit: "1mb" }));
+app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }), authRoutes);
+app.use("/api/quizzes", quizRoutes);
+app.use("/api/sessions", sessionRoutes);
+app.use("/api/admin", adminRoutes);
+app.get("/api/health", (req, res) => res.json({ status: "ok", service: "QuizCraft API" }));
+app.use(notFound);
+app.use(errorHandler);
+export default app;
