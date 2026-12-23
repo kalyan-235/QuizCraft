@@ -12,9 +12,11 @@
     "@vitejs/plugin-react": "latest",
     "axios": "^1.23.0",
     "lucide-react": "^0.468.0",
+    "papaparse": "^5.7.2",
     "react": "latest",
     "react-dom": "latest",
     "react-router-dom": "^7.18.8",
+    "read-excel-file": "^9.3.32",
     "socket.io-client": "^4.8.4",
     "vite": "latest"
   }

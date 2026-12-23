@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { requireAuth, allowRoles } from "../middleware/auth.js";
-import { createSession, joinSession, sessionDetails, getResults } from "../controllers/sessionController.js";
+import { requireAuth, optionalAuth, allowRoles } from "../middleware/auth.js";
+import { createSession, joinSession, sessionDetails, getResults, getMyResults } from "../controllers/sessionController.js";
 const router = Router();
-router.post("/", requireAuth, allowRoles("teacher"), createSession);
-router.post("/join", (req, res, next) => joinSession(req, res).catch(next));
-router.get("/:id", requireAuth, allowRoles("teacher", "admin"), sessionDetails);
-router.get("/:sessionId/results", requireAuth, allowRoles("teacher", "admin"), getResults);
+router.post("/", requireAuth, allowRoles("admin"), (req, res, next) => createSession(req, res).catch(next));
+router.post("/join", optionalAuth, (req, res, next) => joinSession(req, res).catch(next));
+router.get("/my/results", requireAuth, allowRoles("student"), (req, res, next) => getMyResults(req, res).catch(next));
+router.get("/:id", requireAuth, allowRoles("admin"), sessionDetails);
+router.get("/:sessionId/results", requireAuth, allowRoles("admin"), getResults);
 export default router;

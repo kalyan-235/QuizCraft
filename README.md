@@ -3,9 +3,10 @@
 A MERN-stack classroom quiz application with role-based dashboards, PIN-based rooms, Socket.IO live gameplay, server-side answer evaluation, timers, and leaderboards.
 
 ## Roles
-- **Admin:** seeded from environment variables; platform overview and user management.
-- **Teacher:** self-registration, quiz creation/editing/deletion, host sessions, view results.
+- **Admin:** seeded from environment variables; manages users, creates and edits quizzes, hosts sessions, approves players, and views results.
 - **Student:** optional account registration/login or guest join using a Game PIN.
+
+Existing teacher accounts and quizzes remain in the database, but teacher login and hosting are disabled. Admins can manage and host the existing quizzes.
 
 ## Technology
 React + Vite, React Router, Axios, Node.js, Express, MongoDB/Mongoose, JWT, bcryptjs, Socket.IO.
@@ -39,7 +40,15 @@ Backend API: http://localhost:5000/api/health
 Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `backend/.env`, then run `npm run seed:admin`. Admin registration is intentionally not public.
 
 ## Live quiz flow
-Teacher creates a quiz → teacher hosts it → server creates a six-digit PIN → students join → teacher starts → server broadcasts each question → students submit answers → server validates and scores → leaderboard broadcasts → teacher advances or finishes.
+Admin creates a quiz and sets one time limit per question → admin hosts it and shares the six-digit PIN → students pick one of 24 avatars and request to join → admin accepts or declines requests and starts the quiz → during each question students see their own previous score and the closest player with a higher score → an anonymous option-count graph, personal result and everyone's cumulative scores appear for five seconds → the next question starts automatically → a podium celebrates the winner.
+
+Admins can edit a quiz and add, change, or remove questions from **Quizzes → Edit**. The chosen time applies to every question. Existing rooms keep the questions and times they had when the room was created; editing is unavailable while a session for that quiz is active. Quizzes with sessions cannot be deleted.
+
+Admins can also import questions in the quiz builder. Download the CSV template and upload one or more `.csv` or `.xlsx` files, or choose a folder containing those files (folder selection depends on browser support). Each Excel sheet needs the same header: `Question`, `Option A`, `Option B`, `Option C`, `Option D`, `Correct Answer`, with optional `Image URL` and `Points`. Enter A, B, C, or D for the correct answer; points default to 1000. Files must be at most 5 MB each. Import appends to existing questions and rejects the whole selection if any file or row is invalid. The same quiz-wide time applies to imported questions.
+
+In Excel, enter an option beginning with `=` as text by prefixing an apostrophe: for example, type `'==` to store the answer `==` instead of a formula.
+
+The admin overview shows completed sessions and recent leaderboards. A signed-in student's dashboard shows completed games joined while signed in; older guest or unlinked games cannot be recovered as account history. Guest results are stored only in the current browser on the current device (up to 50) when the final screen is reached or reconnected; clearing browser data removes them.
 
 ## Question formats
 Each question supports text, an optional image URL, or both. Every question has four options. The UI always renders:
@@ -53,6 +62,6 @@ The correct answer is stored server-side and is never included in the student qu
 ## Notes / MVP boundaries
 - This is a runnable MVP foundation, not a production-hardened high-availability deployment.
 - The authoritative timer runs on the server process. For multiple backend instances, use a shared timer/session store and Socket.IO Redis adapter.
-- Guest players receive a temporary signed token. Registered student accounts can retain quiz history.
+- Guests join without an account. Registered student accounts retain results for games joined while signed in.
 - For image uploads, use a trusted image host and store its URL; direct file upload integration can be added later.
 - Use HTTPS, secure cookie/token storage, rate limiting, audit logging, and stronger abuse controls before public production deployment.

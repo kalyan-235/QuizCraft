@@ -8,6 +8,9 @@ import Join from "./pages/Join";
 import Host from "./pages/Host";
 import Play from "./pages/Play";
 import Admin from "./pages/Admin";
+import AdminUsers from "./pages/AdminUsers";
+import AdminResult from "./pages/AdminResult";
+import StudentHome from "./pages/StudentHome";
 
 function Protected({ roles, children }) {
   const { user, loading } = useAuth();
@@ -20,17 +23,18 @@ export default function App() {
   const { user } = useAuth();
   return <Routes>
     <Route path="/" element={<Home/>}/>
-    <Route path="/login" element={user ? <Navigate to={user.role === "admin" ? "/admin" : user.role === "teacher" ? "/teacher" : "/student"}/> : <Auth/>}/>
+    <Route path="/login" element={user ? <Navigate to={user.role === "admin" ? "/admin" : "/student"}/> : <Auth/>}/>
     <Route path="/register" element={<Auth mode="register"/>}/>
     <Route path="/join" element={<Join/>}/>
     <Route path="/play/:sessionId" element={<Play/>}/>
     <Route path="/admin" element={<Protected roles={["admin"]}><Admin/></Protected>}/>
-    <Route path="/admin/users" element={<Protected roles={["admin"]}><Admin/></Protected>}/>
-    <Route path="/teacher" element={<Protected roles={["teacher"]}><Teacher/></Protected>}/>
-    <Route path="/teacher/quizzes" element={<Protected roles={["teacher"]}><Teacher/></Protected>}/>
-    <Route path="/teacher/create" element={<Protected roles={["teacher"]}><QuizBuilder/></Protected>}/>
-    <Route path="/host/:sessionId" element={<Protected roles={["teacher"]}><Host/></Protected>}/>
-    <Route path="/student" element={<Join/>}/>
+    <Route path="/admin/users" element={<Protected roles={["admin"]}><AdminUsers/></Protected>}/>
+    <Route path="/admin/results/:sessionId" element={<Protected roles={["admin"]}><AdminResult/></Protected>}/>
+    <Route path="/admin/quizzes" element={<Protected roles={["admin"]}><Teacher/></Protected>}/>
+    <Route path="/admin/quizzes/create" element={<Protected roles={["admin"]}><QuizBuilder/></Protected>}/>
+    <Route path="/admin/quizzes/:id/edit" element={<Protected roles={["admin"]}><QuizBuilder/></Protected>}/>
+    <Route path="/host/:sessionId" element={<Protected roles={["admin"]}><Host/></Protected>}/>
+    <Route path="/student" element={<StudentHome/>}/>
     <Route path="*" element={<div className="loading-screen">Page not found · <a href="/">Go home</a></div>}/>
   </Routes>;
 }

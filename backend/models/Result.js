@@ -7,6 +7,7 @@ const resultSchema = new mongoose.Schema({
   leaderboard: [{
     participantId: mongoose.Schema.Types.ObjectId,
     displayName: String,
+    avatarId: { type: Number, default: 0 },
     totalScore: Number,
     rank: Number
   }],

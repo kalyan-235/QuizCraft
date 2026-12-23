@@ -5,6 +5,7 @@ export async function getLeaderboard(sessionId) {
   return players.map((p, i) => ({
     participantId: p._id.toString(),
     displayName: p.displayName,
+    avatarId: p.avatarId ?? 0,
     totalScore: p.totalScore,
     rank: i + 1
   }));

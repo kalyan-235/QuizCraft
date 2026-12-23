@@ -1,49 +1,82 @@
 import Quiz from "../models/Quiz.js";
+import QuizSession from "../models/QuizSession.js";
+import { withSessionLock } from "../sockets/gameSocket.js";
 
-function safeQuiz(quiz) {
-  const q = quiz.toObject ? quiz.toObject() : quiz;
-  return q;
+function prepareQuiz(body, existing) {
+  const title = body.title ?? existing?.title;
+  const questions = body.questions ?? existing?.questions;
+  const timeLimit = Number(body.timeLimit ?? questions?.[0]?.timeLimit ?? 20);
+  if (typeof title !== "string" || !title.trim() || title.trim().length > 120 || !Array.isArray(questions) || !questions.length) {
+    return { error: "Title and at least one question are required" };
+  }
+  if (body.description != null && (typeof body.description !== "string" || body.description.length > 500)) {
+    return { error: "Description must be at most 500 characters" };
+  }
+  if (!Number.isInteger(timeLimit) || timeLimit < 5 || timeLimit > 120) {
+    return { error: "Question time must be between 5 and 120 seconds" };
+  }
+  for (const q of questions) {
+    if (!q || typeof q.text !== "string" || !q.text.trim() || q.text.trim().length > 1000 || !Array.isArray(q.options) || q.options.length !== 4 ||
+        q.options.some(option => typeof option !== "string" || !option.trim()) ||
+        q.correctIndex === "" || q.correctIndex == null ||
+        !Number.isInteger(Number(q.correctIndex)) || Number(q.correctIndex) < 0 || Number(q.correctIndex) > 3) {
+      return { error: "Each question needs text, four options and a correct answer" };
+    }
+    if (q.points != null && (!Number.isFinite(Number(q.points)) || Number(q.points) < 100 || Number(q.points) > 5000)) {
+      return { error: "Question points must be between 100 and 5000" };
+    }
+  }
+  return {
+    title,
+    description: body.description ?? existing?.description,
+    category: body.category ?? existing?.category,
+    questions: questions.map(q => ({ ...(q.toObject ? q.toObject() : q), timeLimit }))
+  };
 }
 
 export async function createQuiz(req, res) {
-  const { title, description, category, questions } = req.body;
-  if (!title?.trim() || !Array.isArray(questions) || !questions.length) return res.status(400).json({ message: "Title and at least one question are required" });
-  for (const q of questions) {
-    if (!q.text?.trim() || !Array.isArray(q.options) || q.options.length !== 4 || q.options.some(x => !String(x).trim()) || !Number.isInteger(Number(q.correctIndex)) || Number(q.correctIndex) < 0 || Number(q.correctIndex) > 3) {
-      return res.status(400).json({ message: "Each question needs text, four options and a correct answer" });
-    }
-  }
-  const quiz = await Quiz.create({ teacherId: req.user._id, title, description, category, questions });
-  res.status(201).json({ quiz: safeQuiz(quiz) });
+  const data = prepareQuiz(req.body);
+  if (data.error) return res.status(400).json({ message: data.error });
+  const quiz = await Quiz.create({ teacherId: req.user._id, ...data });
+  res.status(201).json({ quiz });
 }
 
 export async function listQuizzes(req, res) {
-  const filter = req.user.role === "admin" ? {} : { teacherId: req.user._id };
-  const quizzes = await Quiz.find(filter).sort({ updatedAt: -1 });
+  const quizzes = await Quiz.find().sort({ updatedAt: -1 });
   res.json({ quizzes });
 }
 
 export async function getQuiz(req, res) {
   const quiz = await Quiz.findById(req.params.id);
   if (!quiz) return res.status(404).json({ message: "Quiz not found" });
-  if (req.user.role !== "admin" && quiz.teacherId.toString() !== req.user._id.toString()) return res.status(403).json({ message: "Not your quiz" });
   res.json({ quiz });
 }
 
 export async function updateQuiz(req, res) {
-  const quiz = await Quiz.findById(req.params.id);
-  if (!quiz) return res.status(404).json({ message: "Quiz not found" });
-  if (quiz.teacherId.toString() !== req.user._id.toString()) return res.status(403).json({ message: "Not your quiz" });
-  if (req.body.questions?.some(q => !q.text?.trim() || q.options?.length !== 4 || q.correctIndex < 0 || q.correctIndex > 3)) return res.status(400).json({ message: "Invalid question data" });
-  Object.assign(quiz, { title: req.body.title ?? quiz.title, description: req.body.description ?? quiz.description, category: req.body.category ?? quiz.category, questions: req.body.questions ?? quiz.questions });
-  await quiz.save();
-  res.json({ quiz });
+  return withSessionLock(`quiz:${req.params.id}`, async () => {
+    const quiz = await Quiz.findById(req.params.id);
+    if (!quiz) return res.status(404).json({ message: "Quiz not found" });
+    const data = prepareQuiz(req.body, quiz);
+    if (data.error) return res.status(400).json({ message: data.error });
+    if (await QuizSession.exists({ quizId: quiz._id, status: "ACTIVE" })) {
+      return res.status(409).json({ message: "Wait until the active quiz session finishes before editing" });
+    }
+    await QuizSession.updateMany(
+      { quizId: quiz._id, quizSnapshot: { $exists: false } },
+      { $set: { quizSnapshot: { questions: quiz.toObject().questions } } }
+    );
+    Object.assign(quiz, data);
+    await quiz.save();
+    res.json({ quiz });
+  });
 }
 
 export async function deleteQuiz(req, res) {
-  const quiz = await Quiz.findById(req.params.id);
-  if (!quiz) return res.status(404).json({ message: "Quiz not found" });
-  if (quiz.teacherId.toString() !== req.user._id.toString()) return res.status(403).json({ message: "Not your quiz" });
-  await quiz.deleteOne();
-  res.json({ message: "Quiz deleted" });
+  return withSessionLock(`quiz:${req.params.id}`, async () => {
+    const quiz = await Quiz.findById(req.params.id);
+    if (!quiz) return res.status(404).json({ message: "Quiz not found" });
+    if (await QuizSession.exists({ quizId: quiz._id })) return res.status(409).json({ message: "Quizzes with sessions cannot be deleted" });
+    await quiz.deleteOne();
+    res.json({ message: "Quiz deleted" });
+  });
 }

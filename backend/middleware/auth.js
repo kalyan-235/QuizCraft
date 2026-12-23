@@ -8,12 +8,17 @@ export async function requireAuth(req, res, next) {
     if (!token) return res.status(401).json({ message: "Authentication required" });
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(payload.sub);
-    if (!user || !user.isActive) return res.status(401).json({ message: "Account unavailable" });
+    if (!user || !user.isActive || user.role === "teacher") return res.status(401).json({ message: "Account unavailable" });
     req.user = user;
     next();
   } catch {
     return res.status(401).json({ message: "Invalid or expired token" });
   }
+}
+
+export function optionalAuth(req, res, next) {
+  if (!req.headers.authorization) return next();
+  return requireAuth(req, res, next);
 }
 
 export const allowRoles = (...roles) => (req, res, next) => {
