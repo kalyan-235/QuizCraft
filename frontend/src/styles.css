@@ -384,5 +384,99 @@ tbody tr:hover td{background:rgba(255,255,255,.07)}
   .join-card .avatar-options{grid-template-columns:repeat(4,1fr)}
 }
 
+/* ---------- FEAT-003: dashboard pages (Kahoot look) ---------- */
+.page-heading{position:relative;padding-left:16px}
+.page-heading::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:5px;border-radius:99px;background:linear-gradient(180deg,#fbbf24,#8b5cf6)}
+.heading-accent{width:52px;height:52px;flex:0 0 52px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#8b5cf6,#6d28d9);box-shadow:0 0 20px rgba(139,92,246,.55),inset 0 -3px 0 rgba(0,0,0,.28);animation:tile-bob 3.2s ease-in-out infinite alternate}
+.theme-student .heading-accent{background:linear-gradient(180deg,#38bdf8,#0369a1);box-shadow:0 0 20px rgba(56,189,248,.55),inset 0 -3px 0 rgba(0,0,0,.28)}
+@keyframes tile-bob{to{transform:translateY(-6px)}}
+.stats-grid{grid-template-columns:repeat(3,1fr)}
+.stat-card{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:17px 18px;border-radius:20px;overflow:hidden;position:relative}
+.stat-card::after{content:"";position:absolute;right:-26px;top:-26px;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);pointer-events:none}
+.stat-tile{width:46px;height:46px;flex:0 0 46px;font-size:0;border-radius:15px;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 8px 18px rgba(12,2,36,.4)}
+.stat-body{display:grid;gap:4px;min-width:0}
+.stat-card svg{width:21px;height:21px;color:#fff}
+.stat-card b{font:800 27px var(--font-display);background:linear-gradient(180deg,#fff,#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.stat-violet .stat-tile{background:linear-gradient(180deg,#8b5cf6,#6d28d9)}
+.stat-blue .stat-tile{background:linear-gradient(180deg,#38bdf8,#1368ce)}
+.stat-gold .stat-tile{background:linear-gradient(180deg,#fbbf24,#d89e00)}
+.stat-green .stat-tile{background:linear-gradient(180deg,#4ade80,#26890c)}
+.theme-student .stat-gold .stat-tile{box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 0 18px rgba(251,191,36,.45)}
+
+/* Tables as glass rows */
+.table-panel{padding:10px 20px 18px}
+.table-wrap{border-radius:14px}
+table{border-collapse:separate;border-spacing:0 4px}
+th{background:rgba(255,255,255,.06)}
+th:first-child{border-radius:12px 0 0 12px}
+th:last-child{border-radius:0 12px 12px 0}
+tbody td:first-child{border-radius:12px 0 0 12px}
+tbody td:last-child{border-radius:0 12px 12px 0}
+tbody td{border-bottom:0;background:rgba(255,255,255,.07);transition:background .15s ease}
+tbody tr{transition:transform .15s ease}
+tbody tr:hover td{background:rgba(255,255,255,.13)}
+tbody strong{font-weight:800;color:#fff}
+.score-cell{color:var(--k-gold);font-weight:800}
+.rank-chip{display:inline-block;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.5);color:#fde68a;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800}
+.pill-link{display:inline-flex;align-items:center;gap:6px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:7px 12px;border-radius:999px;font-size:11px;font-weight:800;transition:transform .15s ease,background .15s ease}
+.pill-link:hover{transform:translateY(-2px);background:rgba(251,191,36,.3)}
+.role-tag{text-transform:capitalize}
+.status-pill{display:inline-block;border-radius:999px;padding:5px 11px;font-size:10px;font-weight:800;letter-spacing:.4px}
+.status-active{background:rgba(38,137,12,.35);border:1px solid rgba(110,231,183,.5);color:#bbf7d0}
+.status-disabled{background:rgba(226,27,60,.3);border:1px solid rgba(255,255,255,.3);color:#ffe1e6}
+.text-button{font-size:12px;border-radius:999px;padding:6px 10px;transition:transform .15s ease,filter .15s ease}
+.text-button:hover{transform:translateY(-2px);filter:brightness(1.15)}
+
+/* Empty states with illustration */
+.empty-state{position:relative;overflow:hidden}
+.empty-state::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% -20%,rgba(139,92,246,.35),transparent 60%);pointer-events:none}
+.empty-state>*{position:relative}
+.empty-art{width:88px;height:88px;margin:0 auto 8px;display:block;filter:drop-shadow(0 10px 20px rgba(12,2,36,.5));animation:tile-bob 2.8s ease-in-out infinite alternate}
+.empty-state h3{font:800 18px var(--font-display)}
+.empty-state .button{margin:4px auto 0}
+
+/* Quiz cards */
+.quiz-list{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.quiz-card{padding:16px 17px;border-radius:20px;box-shadow:0 14px 32px rgba(12,2,36,.32)}
+.quiz-card:hover{transform:translateY(-4px)}
+.quiz-icon{width:44px;height:44px;flex:0 0 44px;border-radius:15px;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 8px 18px rgba(12,2,36,.4)}
+.quiz-icon svg{color:#fff}
+.quiz-info h3{font:800 15px var(--font-display);letter-spacing:.2px}
+.quiz-info p{font-size:11px}
+.quiz-card .button{flex:0 0 auto}
+.quiz-icon.tile-red{background:linear-gradient(180deg,#f43f5e,var(--k-red))}
+.quiz-icon.tile-blue{background:linear-gradient(180deg,#3b82f6,var(--k-blue))}
+.quiz-icon.tile-yellow{background:linear-gradient(180deg,#fbbf24,var(--k-yellow))}
+.quiz-icon.tile-green{background:linear-gradient(180deg,#4ade80,var(--k-green))}
+
+/* Celebratory results panel */
+.results-panel{position:relative;overflow:hidden;padding-top:56px;text-align:center}
+.results-panel::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.28),transparent 62%);pointer-events:none}
+.results-panel>*{position:relative}
+.results-crown{width:66px;height:66px;margin:0 auto 8px;border-radius:22px;display:grid;place-items:center;color:#3a2400;background:linear-gradient(180deg,#fde68a,#f59e0b);box-shadow:0 0 26px rgba(251,191,36,.5),inset 0 -3px 0 rgba(0,0,0,.25);animation:tile-bob 3s ease-in-out infinite alternate}
+
+/* Builder polish */
+.builder-form>.page-heading{margin:0 0 4px}
+.details-panel{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07))}
+.import-panel{background:linear-gradient(180deg,rgba(56,189,248,.14),rgba(139,92,246,.12))}
+.import-panel .button{justify-content:flex-start}
+.import-panel>label{display:grid;gap:8px;border:1px dashed rgba(255,255,255,.32);border-radius:14px;padding:11px;background:rgba(255,255,255,.08);font-size:12px}
+.file-label{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:#fff}
+.file-label svg{color:var(--k-gold)}
+.question-editor{border-left:4px solid rgba(255,255,255,.22)}
+.question-editor:nth-of-type(4n+1){border-left-color:var(--k-red)}
+.question-editor:nth-of-type(4n+2){border-left-color:var(--k-blue)}
+.question-editor:nth-of-type(4n+3){border-left-color:var(--k-yellow)}
+.question-editor:nth-of-type(4n+4){border-left-color:var(--k-green)}
+.mini-option{border-radius:16px}
+.mini-option input{border-radius:10px}
+.inline-fields{align-items:end}
+.question-preview{border:1px solid var(--glass-border);padding:6px;background:rgba(255,255,255,.06)}
+.builder-form>.button{justify-self:start}
+
+/* Responsive sweep for the dashboard markup */
+@media(max-width:850px){.quiz-list{grid-template-columns:1fr}.heading-accent{width:44px;height:44px;flex-basis:44px}.results-panel{padding-top:44px}}
+@media(max-width:600px){.page-heading{padding-left:10px}.heading-accent{display:none}.stat-card{padding:13px}.stat-tile{width:38px;height:38px;flex-basis:38px;border-radius:12px}.stat-card b{font-size:22px}.table-panel{padding:6px 12px 14px}.quiz-list{grid-template-columns:1fr}.results-crown{width:54px;height:54px;border-radius:18px}}
+
 /* ---------- Reduced motion ---------- */
-@media(prefers-reduced-motion:reduce){body,.main-content,.bg-shapes .blob,.bg-shapes .squiggle,.waiting-animation,.confetti span,.hero-avatars .avatar,.btn-spinner{animation:none!important}}
+@media(prefers-reduced-motion:reduce){body,.main-content,.bg-shapes .blob,.bg-shapes .squiggle,.waiting-animation,.confetti span,.hero-avatars .avatar,.btn-spinner,.heading-accent,.empty-art,.results-crown{animation:none!important}}
