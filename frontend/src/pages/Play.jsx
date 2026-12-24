@@ -7,6 +7,7 @@ import QuestionResults from "../components/QuestionResults";
 import Leaderboard from "../components/Leaderboard";
 import Avatar from "../components/Avatar";
 import AnswerResult from "../components/AnswerResult";
+import { useAuth } from "../context/AuthContext";
 import { saveGuestResult } from "../services/guestResults";
 
 export function ActiveQuestion({ question, selected, seconds, answer, feedback, results, revealedSelection, leaderboard, participantId, displayName, avatarId }) {
@@ -32,7 +33,7 @@ export function ActiveQuestion({ question, selected, seconds, answer, feedback, 
 }
 
 export default function Play() {
-  const { sessionId } = useParams(); const [question, setQuestion] = useState(null); const [socket, setSocket] = useState(null);
+  const { sessionId } = useParams(); const { user } = useAuth(); const [question, setQuestion] = useState(null); const [socket, setSocket] = useState(null);
   const [selected, setSelected] = useState(null); const [revealedSelection, setRevealedSelection] = useState(undefined); const [avatarId, setAvatarId] = useState(0); const [displayName, setDisplayName] = useState(""); const [feedback, setFeedback] = useState(""); const [connectionError, setConnectionError] = useState(""); const [approval, setApproval] = useState("CONNECTING"); const [players, setPlayers] = useState([]); const [participantId, setParticipantId] = useState(""); const [results, setResults] = useState(null); const [leaderboard, setLeaderboard] = useState([]); const [status, setStatus] = useState("WAITING"); const [seconds, setSeconds] = useState(0);
   const questionIndex = useRef(null);
   useEffect(() => {
@@ -74,6 +75,9 @@ export default function Play() {
       setApproval(approvalStatus);
       if (approvalStatus === "APPROVED") joinRoom();
     });
+    s.on("join-approved", () => { joinVersion++; joinRoom(); });
+    s.on("join-rejected", ({ reason }) => { joinVersion++; setApproval("REJECTED"); setConnectionError(reason || "The admin declined your request to join."); });
+    s.on("kicked", ({ reason }) => { joinVersion++; setApproval("REJECTED"); setConnectionError(reason || "The admin removed you from this room."); });
     s.on("player-approved", p => { stateVersion++; setPlayers(old => old.some(item => item._id === p._id) ? old : [...old, p]); });
     s.on("quiz-started", () => { stateVersion++; setStatus("ACTIVE"); });
     s.on("new-question", q => { stateVersion++; questionIndex.current = q.index; setQuestion(q); setResults(null); setRevealedSelection(undefined); setLeaderboard(rows => rows.map(({ pointsEarned, ...row }) => row)); setSelected(null); setFeedback(""); setSeconds(Math.max(0, Math.ceil((q.endsAt - Date.now()) / 1000))); setStatus("ACTIVE"); });
@@ -103,6 +107,6 @@ export default function Play() {
     {approval === "REJECTED" && <div className="panel center-panel"><h1>Request declined</h1><p className="muted">The admin declined your request to join.</p><Link className="button button-primary" to="/join">Return to Join Quiz</Link></div>}
     {approval === "APPROVED" && status === "WAITING" && <div className="panel center-panel"><span className="eyebrow">ACCEPTED</span><h1>Waiting for the admin</h1><p className="muted">The quiz will begin when your host starts the game.</p><div className="waiting-animation"><Avatar id={avatarId}/></div><h2>Joined players ({players.length})</h2><div className="player-chips">{players.map(p => <span key={p._id}><Avatar id={p.avatarId}/>{p.displayName}{p._id === participantId ? " (you)" : ""}</span>)}</div></div>}
     {approval === "APPROVED" && status === "ACTIVE" && <ActiveQuestion question={question} selected={selected} seconds={seconds} answer={answer} feedback={feedback} results={results} revealedSelection={revealedSelection} leaderboard={leaderboard} participantId={participantId} displayName={displayName} avatarId={avatarId}/>}
-    {approval === "APPROVED" && status === "COMPLETED" && <div className="panel center-panel final-panel"><span className="eyebrow">QUIZ COMPLETE</span><h1>Nice work!</h1><p>Your final leaderboard</p>{feedback && <div className="alert" role="alert">{feedback}</div>}<Leaderboard rows={leaderboard} participantId={participantId} final/><Link className="button button-primary" to="/student">View your dashboard</Link></div>}
+    {approval === "APPROVED" && status === "COMPLETED" && <div className="panel center-panel final-panel"><span className="eyebrow">QUIZ COMPLETE</span><h1>Nice work!</h1><p>Your final leaderboard</p>{feedback && <div className="alert" role="alert">{feedback}</div>}<Leaderboard rows={leaderboard} participantId={participantId} final/>{user?.role === "student" ? <Link className="button button-primary" to="/student">View your dashboard</Link> : <><Link className="button button-primary" to="/join">Play again</Link><Link className="button button-outline" to="/join">Back to join quiz</Link></>}</div>}
   </div></Layout>;
 }

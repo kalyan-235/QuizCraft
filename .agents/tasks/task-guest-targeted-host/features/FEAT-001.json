@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-001",
+  "type": "fix",
+  "description": "Guest flow fix (frontend only, independent of FEAT-002/003). A guest (AuthContext user null after loading and no localStorage quizcraft_token; player session in sessionStorage 'quizcraft_player') must never see the logged-in home or student dashboard: StudentHome (/student) and Home (/) redirect guests to /join via useEffect + navigate('/join', {replace:true}); Play.jsx completed screen routes guests back to /join and handles join-approved/join-rejected/kicked socket events; /join stays public. Redirects must keep rendering existing markup (pageLayout.test.js SSR-renders Home.jsx and asserts /join and /login links), so no conditional-empty rendering.",
+  "status": "completed",
+  "steps": [
+    "frontend/src/pages/StudentHome.jsx: add const navigate = useNavigate(); add useEffect that, when !loading && !user, calls navigate('/join', { replace: true }). Keep rendering the current markup while redirecting. Remove the guest-results branch (the else arm reading readGuestResults) so the page is account-only; keep the student API branch (/sessions/my/results) untouched and drop the now-unused guestResults import.",
+    "frontend/src/pages/Home.jsx: import useNavigate and useAuth; add the same guest-redirect useEffect (no token in localStorage and user null after loading => navigate('/join', { replace: true })). Do not remove or alter any existing JSX, links or copy — tests assert them.",
+    "frontend/src/pages/Play.jsx: pull useAuth from ../context/AuthContext; on the COMPLETED center panel render guest actions when user is null: a 'Play again' primary button and a 'Back to join quiz' button, both Link to '/join'; when user?.role === 'student' keep the existing 'View your dashboard' Link to '/student'.",
+    "frontend/src/pages/Play.jsx: inside the socket effect add listeners: s.on('join-approved', () => re-run the player:join handshake via the existing joinRoom()), s.on('join-rejected', ({ reason }) => setConnectionError(reason || 'The admin declined your request to join.')), s.on('kicked', ({ reason }) => { setApproval('REJECTED'); setConnectionError(reason || 'The admin removed you from this room.'); }) — keep every existing listener intact.",
+    "Leave Join.jsx, AuthContext.jsx, App.jsx route guards untouched for this feature (guests must still reach /join and /play/:sessionId)."
+  ],
+  "acceptance_criteria": [
+    "Navigating to / or /student with no quizcraft_token and null user lands on /join (redirect happens after auth loading finishes).",
+    "A logged-in student visiting /student still sees the dashboard with results from GET /api/sessions/my/results.",
+    "Play.jsx completed screen shows /join links for guests and the /student dashboard link for signed-in students.",
+    "Home.jsx static markup still contains the /join and /login links asserted by frontend/tests/pageLayout.test.js."
+  ],
+  "verification": [
+    "From d:/TSS/MERN-10/QuizCraft/frontend run: node --test tests/pageLayout.test.js tests/results.test.js tests/questionImport.test.js — all pass.",
+    "From d:/TSS/MERN-10/QuizCraft/frontend run: npm run build — exit 0."
+  ],
+  "blocked_reason": null,
+  "findings": "Guest redirects implemented with useEffect + navigate('/join', {replace:true}) so SSR markup assertions in pageLayout.test.js keep passing (Home.jsx still renders /join and /login links for the no-token guest case). StudentHome.jsx guest branch removed: readGuestResults import dropped and the results-copy is now account-only text; /sessions/my/results branch untouched. Play.jsx now reads useAuth(): completed screen shows 'Play again' + 'Back to join quiz' Links to /join for guests (user null) and keeps 'View your dashboard' -> /student for role==='student'; socket listeners added for join-approved (re-runs player:join via existing joinRoom()), join-rejected and kicked (both set approval REJECTED plus connectionError with server reason or fallback text). Join.jsx, AuthContext.jsx and App.jsx untouched; /join and /play/:sessionId remain reachable by guests. Frontend tests (9/9 pass) and npm run build (exit 0) verified from d:/TSS/MERN-10/QuizCraft/frontend. No backend files or dependencies changed. Note for later steps: FEAT-002/003 should emit join-approved/join-rejected/kicked also to the player room (player:<sessionId>:<participantId>) and join-decision as planned, since Play.jsx now listens for both."
+}
