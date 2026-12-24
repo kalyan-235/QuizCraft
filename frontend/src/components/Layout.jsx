@@ -1,13 +1,13 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { LogOut, GraduationCap, ShieldCheck, Home, LayoutDashboard, Users, BookOpen, FilePlus2, KeyRound } from "lucide-react";
+import { LogOut, GraduationCap, ShieldCheck, Home, LayoutDashboard, Users, BookOpen, FilePlus2, KeyRound, Radio, UsersRound } from "lucide-react";
 
 export default function Layout({ children, role = "public", mainClassName = "" }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const theme = role === "admin" ? "admin" : role === "student" ? "student" : "public";
   const links = role === "admin"
-    ? [["/admin", "Overview", LayoutDashboard], ["/admin/users", "Users", Users], ["/admin/quizzes", "Quizzes", BookOpen], ["/admin/quizzes/create", "Create quiz", FilePlus2]]
+    ? [["/admin", "Overview", LayoutDashboard], ["/admin/host-quiz", "Host quiz", Radio], ["/admin/groups", "Groups", UsersRound], ["/admin/users", "Users", Users], ["/admin/quizzes", "Quizzes", BookOpen], ["/admin/quizzes/create", "Create quiz", FilePlus2]]
     : role === "student" ? [["/student", "Home", Home], ["/join", "Join quiz", KeyRound]] : [];
   const Icon = role === "admin" ? ShieldCheck : GraduationCap;
   return <div className={`app-shell theme-${theme}`}>

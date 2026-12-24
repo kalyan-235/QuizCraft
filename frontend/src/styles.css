@@ -584,3 +584,20 @@ tbody strong{font-weight:800;color:#fff}
 
 /* ---------- Reduced motion ---------- */
 @media(prefers-reduced-motion:reduce){body,.main-content,.bg-shapes .blob,.bg-shapes .squiggle,.waiting-animation,.confetti span,.hero-avatars .avatar,.btn-spinner,.heading-accent,.empty-art,.results-crown,.answer-option.selected,.timer,.timer-warning,.timer-bar span,.player-score-points strong,.feedback,.answer-result,.answer-correct span,.points-pop,.score-row,.result-bar{animation:none!important;transition:none!important}}
+
+/* ---------- Student groups (admin) ---------- */
+.admin-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.action-panel{padding:18px 20px}
+.count-badge{display:inline-block;background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.5);color:#ddd6fe;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800}
+.row-actions{display:inline-flex;gap:10px;align-items:center}
+.group-form-panel{margin-top:18px;padding:18px 20px}
+.student-check-list{display:grid;gap:6px;max-height:280px;overflow-y:auto;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px;background:rgba(255,255,255,.08)}
+.student-check-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.1);cursor:pointer}
+.student-check-row:hover{background:rgba(255,255,255,.18)}
+.student-check-row input{accent-color:var(--accent);width:16px;height:16px;flex:none}
+.student-check-row span{display:grid;gap:2px;font-size:12px;color:#fff}
+.student-check-row small{font-size:10px;color:rgba(255,255,255,.65)}
+.select-all-row{background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4)}
+.group-actions{margin-top:4px}
+.group-empty-note{padding:14px;font-size:12px}
+
