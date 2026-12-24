@@ -324,13 +324,6 @@ tbody tr:hover td{background:rgba(255,255,255,.07)}
 @media(max-width:850px){.sidebar{width:66px;padding:20px 7px}.sidebar-role{justify-content:center}.sidebar-role span,.side-link:not(.active){font-size:0}.side-link{justify-content:center;padding:12px}.side-link svg{flex-shrink:0}.sidebar-bottom{display:none}.dashboard-main{margin-left:66px;padding:30px 20px}.stats-grid,.theme-admin .stats-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.topbar{padding:0 16px;height:62px}.top-links{gap:10px;font-size:11px}.user-chip{display:none}.brand{font-size:18px}.hero{padding:58px 20px 38px}.hero h1{letter-spacing:-1.2px}.hero-copy{font-size:14px}.hero-actions{flex-direction:column;align-items:stretch;margin-bottom:35px}.feature-strip{grid-template-columns:1fr 1fr}.home-bottom{padding:35px 20px}.steps{grid-template-columns:1fr}.main-content{padding:30px 16px}.dashboard-main{padding:25px 13px}.page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:23px}.stats-grid,.theme-admin .stats-grid{gap:8px}.stat-card{padding:13px}.stat-card b{font-size:21px}.auth-card,.join-card{padding:25px 20px}.option-editor-grid,.answer-grid{grid-template-columns:1fr}.answer-option{min-height:68px}.inline-fields{grid-template-columns:1fr}.pin-display{align-self:stretch}.game-panel{padding:17px}.game-panel h1{font-size:21px}.quiz-card{flex-wrap:wrap}.quiz-card .button{margin-left:auto}.avatar-options{grid-template-columns:repeat(4,1fr)}}
 
-/* ---------- Legacy home card (kept styled until Home is redesigned) ---------- */
-.home-welcome{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:32px 18px}
-.home-card{width:min(100%,440px);padding:48px 30px;text-align:center;background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(16px);border-radius:24px;box-shadow:0 24px 60px rgba(12,2,36,.45)}
-.home-card .brand-mark{width:48px;height:48px;font-size:26px}
-.home-card h1{font:800 clamp(25px,4vw,32px) var(--font-display);letter-spacing:-.4px;margin:22px 0 28px;color:#fff}
-.home-card .button{min-width:170px}
-
 /* ---------- Builder ---------- */
 .builder-main{max-width:none}
 .builder-form>.page-heading{margin:0}
@@ -344,7 +337,52 @@ tbody tr:hover td{background:rgba(255,255,255,.07)}
 .import-panel>label:last-of-type{margin-bottom:0}
 .import-panel input[type="file"]{min-width:0;padding:8px;font-size:11px}
 
-@media(max-width:700px){.builder-details-grid{grid-template-columns:1fr}.home-welcome{min-height:calc(100vh - 62px)}.reveal-grid{grid-template-columns:1fr}.result-bar-column{grid-template-rows:20px 110px 20px 44px 30px}.podium-card .avatar{width:42px;height:42px}.score-row{gap:6px}}
+@media(max-width:700px){.builder-details-grid{grid-template-columns:1fr}.reveal-grid{grid-template-columns:1fr}.result-bar-column{grid-template-rows:20px 110px 20px 44px 30px}.podium-card .avatar{width:42px;height:42px}.score-row{gap:6px}}
+
+/* ---------- FEAT-002: Home hero extras, auth card, join card ---------- */
+.hero-actions .button{padding:16px 26px;font-size:15px;border-radius:18px}
+.hero-avatars{display:flex;justify-content:center;gap:12px;margin:-34px 0 46px}
+.hero-avatars .avatar{width:54px;height:54px;border-radius:18px;animation:hero-bob 2.6s ease-in-out infinite alternate}
+.hero-avatars .avatar:nth-child(2n){animation-delay:.4s}
+.hero-avatars .avatar:nth-child(3n){animation-delay:.9s}
+@keyframes hero-bob{to{transform:translateY(-7px)}}
+.feature-strip svg{width:24px;height:24px;padding:6px;border-radius:13px;background:rgba(255,255,255,.14)}
+.home-footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:26px 20px 42px;text-align:center;font-size:12px;color:rgba(255,255,255,.72)}
+.home-footer p{margin:0}
+.home-footer a{color:var(--k-gold);font-weight:800}
+.brand-mark-lg{width:52px;height:52px;font-size:26px;border-radius:16px}
+.auth-card{position:relative;overflow:hidden}
+.auth-card::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;top:-120px;right:-80px;background:radial-gradient(circle,rgba(251,191,36,.30),transparent 70%);pointer-events:none}
+.auth-card::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;bottom:-110px;left:-80px;background:radial-gradient(circle,rgba(139,92,246,.42),transparent 70%);pointer-events:none}
+.auth-card>*{position:relative}
+.auth-heading h1{font-size:29px}
+.auth-heading p{margin:0}
+.form-stack input,.form-stack select,.form-stack textarea{padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.14)}
+.btn-spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.join-card{width:min(100%,560px);padding:38px;position:relative;overflow:hidden}
+.join-card::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;top:-140px;left:-90px;background:radial-gradient(circle,rgba(56,189,248,.32),transparent 70%);pointer-events:none}
+.join-card>*{position:relative}
+.join-card h1{font-size:32px}
+.pin-input{font-size:34px;letter-spacing:12px;padding:16px 14px;border-radius:18px;background:rgba(255,255,255,.16)}
+.join-preview{display:flex;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.10);border:1px dashed rgba(255,255,255,.32);border-radius:16px;padding:10px}
+.join-preview .avatar{width:52px;height:52px}
+.join-preview span{font:800 15px var(--font-display);color:var(--k-gold)}
+.join-card .avatar-options{grid-template-columns:repeat(8,1fr);gap:8px}
+.join-card .avatar-choice{border-radius:18px;padding:5px}
+
+@media(max-width:600px){
+  .hero{padding:54px 18px 34px}
+  .hero-actions .button{width:100%}
+  .hero-avatars{flex-wrap:wrap;gap:8px;margin:-22px 0 34px}
+  .hero-avatars .avatar{width:42px;height:42px}
+  .feature-strip{grid-template-columns:1fr 1fr}
+  .home-footer{flex-direction:column;gap:10px}
+  .auth-card,.join-card{padding:26px 18px}
+  .join-card{width:100%}
+  .pin-input{font-size:26px;letter-spacing:8px}
+  .join-card .avatar-options{grid-template-columns:repeat(4,1fr)}
+}
 
 /* ---------- Reduced motion ---------- */
-@media(prefers-reduced-motion:reduce){body,.main-content,.bg-shapes .blob,.bg-shapes .squiggle,.waiting-animation,.confetti span{animation:none!important}}
+@media(prefers-reduced-motion:reduce){body,.main-content,.bg-shapes .blob,.bg-shapes .squiggle,.waiting-animation,.confetti span,.hero-avatars .avatar,.btn-spinner{animation:none!important}}

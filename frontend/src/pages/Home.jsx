@@ -1,12 +1,39 @@
 import { Link } from "react-router-dom";
+import { ArrowRight, Zap, Trophy, LibraryBig, Users } from "lucide-react";
 import Layout from "../components/Layout";
-import { Zap, Users, Trophy, Clock3, ArrowRight } from "lucide-react";
+import Avatar from "../components/Avatar";
+
 export default function Home() {
-  return <Layout><section className="hero">
-    <div className="eyebrow"><span className="pulse-dot"/> LIVE LEARNING, MADE FUN</div>
-    <h1>Make every classroom<br/><span className="gradient-text">a little more exciting.</span></h1>
-    <p className="hero-copy">Create a quiz, share a game PIN, and bring every student into the action with real-time questions and live leaderboards.</p>
-    <div className="hero-actions"><Link className="button button-primary" to="/login">Admin sign in <ArrowRight size={17}/></Link><Link className="button button-outline" to="/join">Join with a PIN</Link></div>
-    <div className="feature-strip"><div><Zap/><b>Real-time play</b><span>Instant answers</span></div><div><Users/><b>Multiplayer rooms</b><span>Learn together</span></div><div><Trophy/><b>Live leaderboard</b><span>Celebrate progress</span></div><div><Clock3/><b>Timed questions</b><span>Keep the pace</span></div></div>
-  </section><section className="home-bottom"><div><span className="eyebrow">HOW IT WORKS</span><h2>Three steps to get started</h2></div><div className="steps"><article><b>01</b><h3>Build a quiz</h3><p>Admins add text or image questions and four answer choices.</p></article><article><b>02</b><h3>Share the PIN</h3><p>Start a room and let students join from their own devices.</p></article><article><b>03</b><h3>Play together</h3><p>Answer before time runs out and watch the leaderboard move.</p></article></div></section></Layout>;
+  return <Layout>
+    <section className="hero">
+      <span className="eyebrow"><span className="pulse-dot"/> Play, laugh, learn</span>
+      <h1>Turn any lesson into<br/><span className="gradient-text">a live game show</span></h1>
+      <p className="hero-copy">QuizCraft drops the whole class into one buzzing room: an admin runs the quiz while everyone else joins with a PIN and races the clock on four colorful answer tiles.</p>
+      <div className="hero-actions">
+        <Link className="button button-primary" to="/join">Join a room <ArrowRight size={17}/></Link>
+        <Link className="button button-outline" to="/login">Host a quiz <ArrowRight size={17}/></Link>
+      </div>
+      <div className="hero-avatars" aria-hidden="true">
+        {[3, 8, 14, 20, 5, 11].map(id => <Avatar key={id} id={id} className="hero-avatar"/>)}
+      </div>
+      <div className="feature-strip">
+        <div><Zap/><b>Live play</b><span>Answer tiles light up in real time.</span></div>
+        <div><Trophy/><b>Leaderboard</b><span>Points, streaks and a shiny podium.</span></div>
+        <div><LibraryBig/><b>Quiz library</b><span>Text or image questions, four options each.</span></div>
+        <div><Users/><b>Class rooms</b><span>Everyone piles in with one game PIN.</span></div>
+      </div>
+    </section>
+    <section className="home-bottom">
+      <div><span className="eyebrow">GET PLAYING</span><h2>From PIN to podium in minutes</h2></div>
+      <div className="steps">
+        <article><b>01</b><h3>Grab a PIN</h3><p>Your admin starts a room and shares the six-digit PIN on screen.</p></article>
+        <article><b>02</b><h3>Pick an avatar</h3><p>Choose a nickname and one of 24 characters, and you are in.</p></article>
+        <article><b>03</b><h3>Race the clock</h3><p>Tap an answer tile before time runs out and climb the leaderboard.</p></article>
+      </div>
+    </section>
+    <footer className="home-footer">
+      <span className="brand-mark">Q</span>
+      <p>Built for classrooms that like a little noise. <Link to="/login">Sign in</Link> to build your first quiz.</p>
+    </footer>
+  </Layout>;
 }
