@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Dashboard pages for both roles: StudentHome, Admin overview, AdminUsers, AdminResult, QuizManagement and QuizBuilder. Depends on FEAT-001 (shell, panels, tables, buttons) and on the avatar component only for shared styling. Presentation-only; every API call, handler and route stays byte-identical in behavior. QuizBuilder has a strict DOM contract asserted by tests/pageLayout.test.js.",
+  "status": "pending",
+  "steps": [
+    "Restyle d:/TSS/MERN-10/QuizCraft/frontend/src/pages/Admin.jsx markup only: keep the /admin/overview GET and error handling; upgrade page heading (eyebrow + big Baloo title + decorative accent), stat cards with icon tiles and gradient accents, and the recent-results table with a styled glass panel, pill links and an illustrated empty state. Only classNames/structure of presentation nodes may change.",
+    "Restyle d:/TSS/MERN-10/QuizCraft/frontend/src/pages/AdminUsers.jsx markup only: keep the /admin/users GET, the PATCH /admin/users/{id}/status toggle handler and its optimistic row update; restyle the table as styled rows/cards with role pills (.role-tag), status pills and clear activate/deactivate buttons (.text-button) with hover states; add an empty state when there are no users.",
+    "Restyle d:/TSS/MERN-10/QuizCraft/frontend/src/pages/AdminResult.jsx markup only: keep the /sessions/{sessionId}/results GET and Leaderboard usage; frame the final Leaderboard in a celebratory glass panel with a back link to /admin.",
+    "Restyle d:/TSS/MERN-10/QuizCraft/frontend/src/pages/QuizManagement.jsx markup only: keep the /quizzes GET, the POST /sessions host handler and its redirect to /host/{sessionId}?pin=..., plus the edit links; restyle stat cards, quiz cards (.quiz-card/.quiz-icon/.quiz-info) with colored icon tiles and prominent Host live/Edit buttons, and a playful empty state (keep the existing empty-state CTA link to /admin/quizzes/create).",
+    "Restyle d:/TSS/MERN-10/QuizCraft/frontend/src/pages/QuizBuilder.jsx presentation only. Keep the DOM/text contract from tests/pageLayout.test.js EXACTLY: heading text 'Create a new quiz' (for the create route), the div className=\"builder-details-grid\" wrapper, label text 'Quiz title', a section with className=\"panel import-panel\" whose h2 text is 'Import questions', and the label texts 'Download template', 'Choose spreadsheets', 'Choose folder'; do not introduce the string 'Join a game' anywhere on this page; Layout must keep emitting class=\"main-content dashboard-main builder-main\" for the builder route (i.e. keep Layout role=\"admin\" mainClassName=\"builder-main\" usage). All state, the edit-mode quiz GET, question add/remove/update handlers, importQuestionFiles wiring (accept .xlsx/.csv, webkitdirectory input), timeLimit/legacyTimes logic, save POST/PUT payload and navigation must remain unchanged.",
+    "Restyle d:/TSS/MERN-10/QuizCraft/frontend/src/pages/StudentHome.jsx markup only: keep the /sessions/my/results GET for signed-in students, the readGuestResults fallback for guests, and the table data bindings; upgrade the heading, stat card and results table/empty states to the Kahoot dashboard look with lucide icon accents.",
+    "Add/adjust CSS in src/styles.css for .page-heading, .stats-grid/.stat-card (icon tile + gradient number), .section-heading, .quiz-list/.quiz-card/.quiz-icon, .empty-state (SVG illustration via inline CSS/SVG in JSX where needed), table rows with hover lift, .role-tag/.status-pill pills, .builder-form/.builder-details-grid/.import-panel/.question-editor/.mini-option/.inline-fields/.question-preview polish, and keep the admin/student theme variables working over the purple shell.",
+    "Sweep responsive rules for the dashboard markup in the existing @media(max-width:850px) and @media(max-width:600px) blocks."
+  ],
+  "acceptance_criteria": [
+    "Every dashboard action still works with unchanged network contracts: create/edit/save quiz, host session redirect, edit links, activate/deactivate user toggle, view results link, student results/guest results rendering.",
+    "QuizBuilder still renders, in document order, 'Create a new quiz', the builder-details-grid, 'Quiz title', the panel import-panel with 'Import questions', 'Download template', 'Choose spreadsheets', 'Choose folder', and does not contain 'Join a game'; the main element class is exactly main-content dashboard-main builder-main.",
+    "All dashboard pages render Kahoot-style glass cards, stat tiles with icons, styled tables/rows and empty states; no functionality removed.",
+    "Student guest mode still reads guest results locally without API calls."
+  ],
+  "verification": [
+    "In d:/TSS/MERN-10/QuizCraft/frontend run: node --test tests/pageLayout.test.js tests/results.test.js tests/questionImport.test.js and require pass 9 / fail 0 (pageLayout asserts the builder contract; questionImport asserts the import service still behaves).",
+    "In d:/TSS/MERN-10/QuizCraft/frontend run: npm run build and require exit code 0.",
+    "Confirm git status shows changes only under frontend/ and frontend/tests/ is unmodified."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

@@ -1,0 +1,1 @@
+Test command (non-watch): none defined; only scripts are dev, build (vite build), preview. Build command: npm run build (vite build).

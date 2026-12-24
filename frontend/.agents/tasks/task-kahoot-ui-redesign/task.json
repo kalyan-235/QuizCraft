@@ -1,0 +1,7 @@
+{
+  "task_id": "task-kahoot-ui-redesign",
+  "task_description": "Presentation-only Kahoot-style redesign of the QuizCraft frontend (frontend/ only): purple-gradient glassmorphic design system, illustrated SVG avatar gallery, restyled home/auth/join, admin+student dashboards, and live game screens, preserving all functionality and the node:test contract.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

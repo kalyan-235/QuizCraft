@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Public-facing pages (Home hero landing, Auth login/register card, Join-with-PIN card). Depends on FEAT-001 tokens, button/avatar styling and glass utilities. Presentation-only; all handlers, routes and the avatar picker behavior stay identical.",
+  "status": "pending",
+  "steps": [
+    "Rewrite d:/TSS/MERN-10/QuizCraft/frontend/src/pages/Home.jsx as a Kahoot-style landing while keeping the Layout wrapper: hero section with big Baloo headline, animated gradient background and floating shapes (use the utilities from FEAT-001), two chunky CTAs and glass feature cards (live play, leaderboard, quiz library) plus a playful footer. CRITICAL test contract (tests/pageLayout.test.js): the page must render a link whose markup matches /href=\"\\/join\"[^>]*>Join a room/ — so the Join CTA must be <Link className=\"...\" to=\"/join\">Join a room <Icon .../></Link> with the literal text 'Join a room' immediately after the opening tag and any icon AFTER the text; the page must also contain a link to /login; and the page must NOT contain the strings 'HOW IT WORKS', 'LIVE LEARNING, MADE FUN', or 'Three steps to get started' — choose different section headings.",
+    "Restyle d:/TSS/MERN-10/QuizCraft/frontend/src/pages/Auth.jsx markup only: centered glass auth card over the gradient with logo tile, eyebrow, heading, rounded inputs with focus glow, friendly .alert error styling and a busy state on the submit button. Keep useState form state, change/submit handlers, login/register calls, navigate targets and the auth-switch links to /login and /register exactly as they are; keep field names name/email/password.",
+    "Restyle d:/TSS/MERN-10/QuizCraft/frontend/src/pages/Join.jsx markup only: big centered glass join card, oversized styled PIN input (keep className=\"pin-input\", inputMode numeric, the non-digit filter and maxLength 6), nickname entry, and the avatar gallery rendered from avatarChoices as clickable cards with selected state (keep the fieldset.avatar-picker/legend/.avatar-options/.avatar-choice markup and aria-label/aria-pressed, the avatarId state and the exact submit payload { gamePin, displayName, avatarId } plus the sessionStorage 'quizcraft_player' write and /play/{sessionId} navigation). Add an avatar preview of the current selection using the Avatar component if helpful.",
+    "Add the supporting CSS blocks to src/styles.css for the new Home sections (hero, feature cards, footer), the auth card, the join card and the PIN input (huge letter-spaced digits, centered), reusing/keeping the existing class names (.hero, .eyebrow, .auth-wrap, .auth-card, .auth-heading, .form-stack, .auth-switch, .tiny-note, .alert, .join-wrap, .join-card, .pin-input, .home-* can be repurposed or replaced with new names while the JSX is updated together).",
+    "Sweep responsive rules for the new Home/Auth/Join markup in the existing @media(max-width:600px) blocks."
+  ],
+  "acceptance_criteria": [
+    "Home renders the 'Join a room' CTA with href=\"/join\" whose anchor content starts with that exact text, contains a link to /login, avoids the three forbidden heading strings, and exposes Host/Join/feature/footer sections in Kahoot styling.",
+    "Auth page still performs login and register against the unchanged context API and renders both /login and /register toggle links.",
+    "Join page still posts the same payload and navigates to /play/:sessionId, and the avatar gallery renders all 24 choices with a visible selected state.",
+    "All markup changes are additive/rename-safe: no handler, route, storage key or payload changed."
+  ],
+  "verification": [
+    "In d:/TSS/MERN-10/QuizCraft/frontend run: node --test tests/pageLayout.test.js tests/results.test.js tests/questionImport.test.js and require pass 9 / fail 0.",
+    "In d:/TSS/MERN-10/QuizCraft/frontend run: npm run build and require exit code 0.",
+    "Confirm git status shows changes only under frontend/ and frontend/tests/ is unmodified."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
