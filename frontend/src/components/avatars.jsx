@@ -92,7 +92,6 @@ function Ghost({ uid, palette }) {
     </defs>
     <ellipse cx="32" cy="13" rx="9" ry="3.4" fill={palette.detail} opacity=".55" />
     <path d="M32 12c12 0 19 8 19 19v19l-4.8-4-4.7 4-4.8-4-4.7 4-4.8-4-4.7 4L13 50V31c0-11 7-19 19-19z" fill={`url(#${uid}-skin)`} />
-    <path d="M20 46c0 4 2 6 5 6" stroke="#aab4e8" strokeWidth="0" fill="none" />
     <ellipse cx="32" cy="46" rx="10" ry="5" fill="#a5b4fc" opacity=".4" />
     <ellipse cx="24" cy="20" rx="6" ry="3.2" fill="#fff" opacity=".5" />
     <Eyes left={24} right={40} cy={30} r={5} pupil="#312e81" />
