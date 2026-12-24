@@ -22,7 +22,10 @@ export default function Host() {
     s.on("connect", syncRoom);
     s.on("disconnect", () => { setConnected(false); setError("Connection lost. Reconnecting..."); });
     s.on("connect_error", () => { setConnected(false); setError("Could not connect to the room."); });
-    s.on("join-request", p => { version++; setRequests(old => old.some(item => item._id === p._id) ? old : [...old, p]); });
+    s.on("join-request", p => {
+      if (p.approvalStatus === "APPROVED") { version++; setPlayers(old => old.some(item => item._id === p._id) ? old : [...old, { _id: p._id, displayName: p.displayName, avatarId: p.avatarId, approvalStatus: "APPROVED" }]); return; }
+      version++; setRequests(old => old.some(item => item._id === p._id) ? old : [...old, p]);
+    });
     s.on("request-decided", ({ participant, approvalStatus }) => {
       version++;
       setRequests(old => old.filter(p => p._id !== participant._id));
@@ -32,6 +35,7 @@ export default function Host() {
     s.on("question-ended", data => { version++; setResults(data); setLeaderboard([]); });
     s.on("leaderboard-update", rows => { version++; setLeaderboard(rows); });
     s.on("quiz-completed", rows => { version++; setResults(null); setLeaderboard(rows); setStatus("COMPLETED"); });
+    s.on("player-removed", ({ participantId }) => { version++; setPlayers(old => old.filter(p => String(p._id) !== String(participantId))); });
     s.on("session-error", ({ message }) => setError(message));
     return () => s.disconnect();
   }, [sessionId]);

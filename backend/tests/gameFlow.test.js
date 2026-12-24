@@ -12,6 +12,7 @@ test("approval, anonymous results, five-second automatic reveals, and final rank
   const session = {
     _id: "room", teacherId: "teacher", quizId: "quiz", gamePin: "294860",
     status: "WAITING", currentQuestionIndex: -1, lastRevealedQuestionIndex: -1, autoAdvance: false,
+    joinMode: "approval", joinLimit: null, targetedStudentIds: [], pendingRequests: [],
     async save() {
       if (this.lastRevealedQuestionIndex === 0 && this.revealEndsAt && !this.delayedRevealSave) {
         this.delayedRevealSave = true;

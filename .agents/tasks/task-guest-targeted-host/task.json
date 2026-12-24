@@ -1,0 +1,7 @@
+{
+  "task_id": "task-guest-targeted-host",
+  "task_description": "QuizCraft: fix guest flow so guests land on /join instead of / or /student; add admin Student Groups (CRUD) as a selection shortcut; add targeted/approval/limited quiz hosting with a HostQuiz page containing a live waiting room (approve/reject/kick) and new socket events.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

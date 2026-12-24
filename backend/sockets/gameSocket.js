@@ -9,9 +9,48 @@ import { getLeaderboard } from "../services/leaderboard.js";
 
 const timers = new Map();
 const locks = new Map();
+const userSockets = new Map();
+const socketUsers = new Map();
 const room = id => `session:${id}`;
 const hostRoom = id => `host:${id}`;
 const playerRoom = (sessionId, participantId) => `player:${sessionId}:${participantId}`;
+const userRoom = userId => `user:${userId}`;
+function trackUserSocket(socket, userId) {
+  if (!userId) return;
+  socket.join(userRoom(userId));
+  socketUsers.set(socket.id, String(userId));
+  const sockets = userSockets.get(String(userId)) || new Set();
+  sockets.add(socket.id);
+  userSockets.set(String(userId), sockets);
+}
+function forgetUserSocket(socket) {
+  const userId = socketUsers.get(socket.id);
+  socketUsers.delete(socket.id);
+  if (!userId) return;
+  const sockets = userSockets.get(userId);
+  if (!sockets) return;
+  sockets.delete(socket.id);
+  if (!sockets.size) userSockets.delete(userId);
+}
+export function emitToUser(io, userId, event, payload) {
+  if (!userId) return;
+  io.to(userRoom(userId)).emit(event, payload);
+}
+export function emitJoinRequest(io, sessionId, payload) {
+  io.to(hostRoom(sessionId)).emit("join-request", payload);
+}
+export function emitPlayerApproved(io, sessionId, payload) {
+  io.to(room(sessionId)).emit("player-approved", payload);
+}
+export function emitJoinApproved(io, userId, payload) {
+  emitToUser(io, userId, "join-approved", payload);
+}
+export function emitJoinRejected(io, userId, payload) {
+  emitToUser(io, userId, "join-rejected", payload);
+}
+export function emitKicked(io, userId, payload) {
+  emitToUser(io, userId, "kicked", payload);
+}
 const sessionQuiz = session => session.quizSnapshot || Quiz.findById(session.quizId);
 const REVEAL_DURATION_MS = 5000;
 
@@ -196,6 +235,8 @@ async function socketAuth(socket, next) {
 export function registerGameSocket(io) {
   io.use(socketAuth);
   io.on("connection", socket => {
+    if (socket.user?.sub) trackUserSocket(socket, socket.user.sub);
+    socket.on("register-socket", ({ userId } = {}) => { trackUserSocket(socket, userId); });
     socket.on("teacher:host", async ({ sessionId }, ack = () => {}) => {
       try {
         if (!socket.user || socket.user.role !== "admin") return ack({ ok: false, message: "Admin login required" });
@@ -206,7 +247,10 @@ export function registerGameSocket(io) {
         await withSessionLock(sessionId, async () => {
           const current = await QuizSession.findById(sessionId);
           const participants = await Participant.find({ sessionId }).select("displayName avatarId totalScore approvalStatus");
-          ack({ ok: true, ...await sessionSnapshot(current), players: participants.filter(p => p.approvalStatus === "APPROVED"), requests: participants.filter(p => p.approvalStatus === "PENDING") });
+          ack({
+            ok: true, ...await sessionSnapshot(current), players: participants.filter(p => p.approvalStatus === "APPROVED"), requests: participants.filter(p => p.approvalStatus === "PENDING"),
+            gamePin: current?.gamePin, joinMode: current?.joinMode || "open", joinLimit: current?.joinLimit ?? null, pendingRequests: current?.pendingRequests || []
+          });
         });
       } catch (e) { console.error("Could not host room:", e); ack({ ok: false, message: "Could not host room" }); }
     });
@@ -242,11 +286,17 @@ export function registerGameSocket(io) {
             { _id: participantId, sessionId, approvalStatus: "PENDING" },
             { approvalStatus },
             { new: true }
-          ).select("displayName avatarId totalScore approvalStatus");
+          ).select("displayName avatarId totalScore approvalStatus userId");
           if (!participant) return ack({ ok: false, message: "Request is no longer pending" });
+          session.pendingRequests = (session.pendingRequests || []).filter(request => String(request.participantId) !== String(participantId));
+          await session.save();
           io.to(hostRoom(sessionId)).emit("request-decided", { participant, approvalStatus });
           if (approve) io.to(room(sessionId)).emit("player-approved", { _id: participant._id, displayName: participant.displayName, avatarId: participant.avatarId ?? 0 });
           io.to(playerRoom(sessionId, participantId)).emit("join-decision", { approvalStatus });
+          if (participant.userId) {
+            if (approve) emitJoinApproved(io, participant.userId, { sessionId: session._id, gamePin: session.gamePin });
+            else emitJoinRejected(io, participant.userId, { reason: "Host rejected your request" });
+          }
           ack({ ok: true });
         });
       } catch (e) { console.error("Could not decide join request:", e); ack({ ok: false, message: "Could not decide join request" }); }
@@ -310,6 +360,6 @@ export function registerGameSocket(io) {
       ack({ ok: false, message: "Questions advance automatically after the results" });
     });
 
-    socket.on("disconnect", () => {});
+    socket.on("disconnect", () => { forgetUserSocket(socket); });
   });
 }

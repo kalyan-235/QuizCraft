@@ -1,10 +1,16 @@
 import { Router } from "express";
 import { requireAuth, optionalAuth, allowRoles } from "../middleware/auth.js";
-import { createSession, joinSession, sessionDetails, getResults, getMyResults } from "../controllers/sessionController.js";
+import { createSession, createTargetedSession, joinSession, sessionDetails, getResults, getMyResults, waitingRoom, approveStudent, rejectStudent, kickParticipant, endSession } from "../controllers/sessionController.js";
 const router = Router();
 router.post("/", requireAuth, allowRoles("admin"), (req, res, next) => createSession(req, res).catch(next));
+router.post("/host-targeted", requireAuth, allowRoles("admin"), (req, res, next) => createTargetedSession(req, res).catch(next));
 router.post("/join", optionalAuth, (req, res, next) => joinSession(req, res).catch(next));
 router.get("/my/results", requireAuth, allowRoles("student"), (req, res, next) => getMyResults(req, res).catch(next));
 router.get("/:id", requireAuth, allowRoles("admin"), sessionDetails);
 router.get("/:sessionId/results", requireAuth, allowRoles("admin"), getResults);
+router.get("/:sessionId/waiting-room", requireAuth, allowRoles("admin"), (req, res, next) => waitingRoom(req, res).catch(next));
+router.post("/:sessionId/waiting-room/approve/:userId", requireAuth, allowRoles("admin"), (req, res, next) => approveStudent(req, res).catch(next));
+router.post("/:sessionId/waiting-room/reject/:userId", requireAuth, allowRoles("admin"), (req, res, next) => rejectStudent(req, res).catch(next));
+router.delete("/:sessionId/waiting-room/kick/:participantId", requireAuth, allowRoles("admin"), (req, res, next) => kickParticipant(req, res).catch(next));
+router.delete("/:sessionId", requireAuth, allowRoles("admin"), (req, res, next) => endSession(req, res).catch(next));
 export default router;

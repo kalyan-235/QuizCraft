@@ -10,6 +10,7 @@ import Play from "./pages/Play";
 import Admin from "./pages/Admin";
 import AdminUsers from "./pages/AdminUsers";
 import AdminGroups from "./pages/AdminGroups";
+import HostQuiz from "./pages/HostQuiz";
 import AdminResult from "./pages/AdminResult";
 import StudentHome from "./pages/StudentHome";
 
@@ -31,6 +32,7 @@ export default function App() {
     <Route path="/admin" element={<Protected roles={["admin"]}><Admin/></Protected>}/>
     <Route path="/admin/users" element={<Protected roles={["admin"]}><AdminUsers/></Protected>}/>
     <Route path="/admin/groups" element={<Protected roles={["admin"]}><AdminGroups/></Protected>}/>
+    <Route path="/admin/host-quiz" element={<Protected roles={["admin"]}><HostQuiz/></Protected>}/>
     <Route path="/admin/results/:sessionId" element={<Protected roles={["admin"]}><AdminResult/></Protected>}/>
     <Route path="/admin/quizzes" element={<Protected roles={["admin"]}><QuizManagement/></Protected>}/>
     <Route path="/admin/quizzes/create" element={<Protected roles={["admin"]}><QuizBuilder/></Protected>}/>
