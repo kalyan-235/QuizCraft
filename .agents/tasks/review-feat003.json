@@ -1,0 +1,11 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Join limit bypass via pending approvals — approveStudent and the socket teacher:decide approve path never check session.joinLimit, so approving a request queued before the room filled pushes approved participants past the cap; add the same countDocuments >= joinLimit guard to both approve paths.",
+    "Approval-mode student selection discarded — HostQuiz shows the student picker for approval mode, but createTargetedSession stores targetedStudentIds only when joinMode is 'targeted', so approval rooms remain joinable by anyone with the PIN while the launch summary reports 'Selected students N'; persist the selection or hide the picker and count in approval mode.",
+    "register-socket trusts client-supplied userId — the handler joins the socket into user:<userId> from the event payload with no authentication, letting any connected socket subscribe to another user's join-approved/join-rejected/kicked events (payloads carry sessionId and gamePin); derive the userId from the verified JWT or drop the unused handler.",
+    "No automated coverage for HostQuiz — the frontend suites cover page layout, results and question import only; the new admin hosting page is verified solely by build success, so add a HostQuiz render test.",
+    "End-room uses COMPLETED status — endSession marks a cancelled waiting room as COMPLETED, the same terminal status as a finished game, making cancelled rooms indistinguishable from played ones in status-keyed listings; use a distinct status or rely on an endedAt-only convention."
+  ],
+  "reviewDoc": "d:\\TSS\\MERN-10\\QuizCraft/.agents/tasks/feat003-review.md"
+}
