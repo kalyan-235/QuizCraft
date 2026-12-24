@@ -18,7 +18,7 @@ export default function QuestionResults({ results }) {
     <div className="section-heading"><h2>Question {results.index + 1} results</h2><span className="timer">{seconds}s</span></div>
     <p className="muted">{results.index + 1 === results.total ? "Final results" : "Next question"} in {seconds} seconds</p>
     <div className="results-chart" aria-label="Answers by option">
-      {results.options.map((option, i) => <div className="result-bar-column" key={i} role="group" aria-label={`Option ${String.fromCharCode(65 + i)}, ${results.counts[i]} ${results.counts[i] === 1 ? "answer" : "answers"}${i === results.correctIndex ? ", correct answer" : ""}`}>
+      {results.options.map((option, i) => <div className={`result-bar-column ${i === results.correctIndex ? "result-correct-col" : ""}`} key={i} role="group" aria-label={`Option ${String.fromCharCode(65 + i)}, ${results.counts[i]} ${results.counts[i] === 1 ? "answer" : "answers"}${i === results.correctIndex ? ", correct answer" : ""}`}>
         <strong>{results.counts[i]}</strong>
         <div className="result-bar-track"><div className={`result-bar option-${colors[i]}`} style={{ height: `${results.counts[i] / maxCount * 100}%` }}/></div>
         <b>{String.fromCharCode(65 + i)}</b><span>{option}</span>

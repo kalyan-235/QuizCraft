@@ -14,7 +14,7 @@ export function ActiveQuestion({ question, selected, seconds, answer, feedback, 
     const myScore = leaderboard.find(row => row.participantId === participantId);
     return <>
       <AnswerResult selectedIndex={revealedSelection} correctIndex={results.correctIndex} pointsEarned={myScore?.pointsEarned}/>
-      <div className="reveal-grid"><QuestionResults results={results}/><div className="panel"><h2>Scoreboard</h2>{leaderboard.length ? <Leaderboard rows={leaderboard} participantId={participantId}/> : <p className="muted">Loading scores...</p>}</div></div>
+      <div className="reveal-grid"><QuestionResults results={results}/><div className="panel scoreboard-panel"><h2>Scoreboard</h2>{leaderboard.length ? <Leaderboard rows={leaderboard} participantId={participantId}/> : <p className="muted">Loading scores...</p>}</div></div>
     </>;
   }
   if (!question) return null;
@@ -22,9 +22,11 @@ export function ActiveQuestion({ question, selected, seconds, answer, feedback, 
   const me = leaderboard[myIndex];
   const ahead = me && leaderboard.slice(0, myIndex).reverse().find(row => row.totalScore > me.totalScore);
   const score = me?.totalScore ?? (question.index === 0 ? 0 : null);
+  const timeLimit = question.timeLimit || 20;
+  const timerPct = Math.max(0, Math.min(100, Math.round(seconds / timeLimit * 100)));
   return <>
-    <div className="player-score panel" aria-label="Your profile and score"><Avatar id={me?.avatarId ?? avatarId}/><div className="player-score-name"><span className="muted">YOUR PROFILE</span><strong>{me?.displayName || displayName}</strong></div><div className="player-score-points"><span className="muted">YOUR SCORE</span><strong>{score === null ? "Unavailable" : `${score} pts`}</strong></div></div>
-    <div className="panel game-panel"><div className="game-top"><span>QUESTION {question.index + 1} / {question.total}</span><span className={`timer ${seconds <= 5 ? "timer-warning" : ""}`}>{seconds}s</span></div><h1>{question.text}</h1>{question.imageUrl && <img className="game-image" src={question.imageUrl} alt="Question"/>}<QuestionOptions options={question.options} selected={selected} onSelect={answer} disabled={selected !== null || seconds <= 0}/>{feedback && <div className="feedback">{feedback}</div>}</div>
+    <div className="player-score panel" aria-label="Your profile and score"><span className="player-score-avatar"><Avatar id={me?.avatarId ?? avatarId}/></span><div className="player-score-name"><span className="muted">YOUR PROFILE</span><strong>{me?.displayName || displayName}</strong></div><div className="player-score-points"><span className="muted">YOUR SCORE</span><strong>{score === null ? "Unavailable" : `${score} pts`}</strong></div></div>
+    <div className="panel game-panel"><div className="game-top"><span>QUESTION {question.index + 1} / {question.total}</span><span className={`timer ${seconds <= 5 ? "timer-warning" : ""}`}>{seconds}s</span></div><div className={`timer-bar ${seconds <= 5 ? "low" : ""}`} aria-hidden="true"><span style={{ width: `${timerPct}%` }}/></div><h1>{question.text}</h1>{question.imageUrl && <img className="game-image" src={question.imageUrl} alt="Question"/>}<QuestionOptions options={question.options} selected={selected} onSelect={answer} disabled={selected !== null || seconds <= 0}/>{feedback && <div className="feedback">{feedback}</div>}</div>
     <div className="player-ahead">{ahead ? <>Just ahead: <strong>{ahead.displayName}</strong> · {ahead.totalScore} pts</> : me ? "No player has a higher score." : question.index === 0 ? "Everyone starts with 0 points." : "Previous scores are unavailable."}</div>
   </>;
 }
@@ -101,6 +103,6 @@ export default function Play() {
     {approval === "REJECTED" && <div className="panel center-panel"><h1>Request declined</h1><p className="muted">The admin declined your request to join.</p><Link className="button button-primary" to="/join">Return to Join Quiz</Link></div>}
     {approval === "APPROVED" && status === "WAITING" && <div className="panel center-panel"><span className="eyebrow">ACCEPTED</span><h1>Waiting for the admin</h1><p className="muted">The quiz will begin when your host starts the game.</p><div className="waiting-animation"><Avatar id={avatarId}/></div><h2>Joined players ({players.length})</h2><div className="player-chips">{players.map(p => <span key={p._id}><Avatar id={p.avatarId}/>{p.displayName}{p._id === participantId ? " (you)" : ""}</span>)}</div></div>}
     {approval === "APPROVED" && status === "ACTIVE" && <ActiveQuestion question={question} selected={selected} seconds={seconds} answer={answer} feedback={feedback} results={results} revealedSelection={revealedSelection} leaderboard={leaderboard} participantId={participantId} displayName={displayName} avatarId={avatarId}/>}
-    {approval === "APPROVED" && status === "COMPLETED" && <div className="panel center-panel"><span className="eyebrow">QUIZ COMPLETE</span><h1>Nice work!</h1><p>Your final leaderboard</p>{feedback && <div className="alert" role="alert">{feedback}</div>}<Leaderboard rows={leaderboard} participantId={participantId} final/><Link className="button button-primary" to="/student">View your dashboard</Link></div>}
+    {approval === "APPROVED" && status === "COMPLETED" && <div className="panel center-panel final-panel"><span className="eyebrow">QUIZ COMPLETE</span><h1>Nice work!</h1><p>Your final leaderboard</p>{feedback && <div className="alert" role="alert">{feedback}</div>}<Leaderboard rows={leaderboard} participantId={participantId} final/><Link className="button button-primary" to="/student">View your dashboard</Link></div>}
   </div></Layout>;
 }
