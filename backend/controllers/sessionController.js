@@ -71,6 +71,22 @@ export async function createTargetedSession(req, res) {
       } catch (e) { if (e.code !== 11000) throw e; }
     }
     if (!session) return res.status(503).json({ message: "Could not allocate a room PIN. Try again." });
+    // Notify targeted students via socket so their dashboard shows the invitation
+    if (joinMode === "targeted" && existingIds.length) {
+      const io = req.app.get("io");
+      if (io) {
+        const quizTitle = session.quizSnapshot?.title || quiz.title;
+        for (const userId of existingIds) {
+          io.to(`user:${userId}`).emit("quiz-invitation", {
+            sessionId: session._id,
+            gamePin: session.gamePin,
+            quizTitle,
+            joinMode,
+            joinLimit: session.joinLimit ?? null,
+          });
+        }
+      }
+    }
     res.status(201).json({ session });
   });
 }
@@ -121,6 +137,38 @@ export async function getResults(req, res) {
   if (!session) return res.status(404).json({ message: "Session not found" });
   const result = await Result.findOne({ sessionId: session._id });
   res.json({ result, leaderboard: result?.leaderboard || await getLeaderboard(session._id) });
+}
+
+export async function getMyInvitations(req, res) {
+  // Find WAITING sessions where this student is in targetedStudentIds
+  // and they haven't joined yet (no approved participant record)
+  const userId = req.user._id;
+  const invitedSessions = await QuizSession.find({
+    joinMode: "targeted",
+    status: "WAITING",
+    targetedStudentIds: userId,
+  }).select("_id gamePin quizSnapshot joinLimit createdAt").lean();
+
+  // Filter out sessions where this student already joined
+  const sessionIds = invitedSessions.map(s => s._id);
+  const alreadyJoined = await Participant.find({
+    sessionId: { $in: sessionIds },
+    userId,
+    approvalStatus: { $nin: ["REJECTED"] },
+  }).select("sessionId").lean();
+  const joinedSessionIds = new Set(alreadyJoined.map(p => p.sessionId.toString()));
+
+  const invitations = invitedSessions
+    .filter(s => !joinedSessionIds.has(s._id.toString()))
+    .map(s => ({
+      sessionId: s._id,
+      gamePin: s.gamePin,
+      quizTitle: s.quizSnapshot?.title || "Quiz",
+      joinLimit: s.joinLimit ?? null,
+      createdAt: s.createdAt,
+    }));
+
+  res.json({ invitations });
 }
 
 export async function getMyResults(req, res) {

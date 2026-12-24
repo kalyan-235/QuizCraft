@@ -671,3 +671,55 @@ tbody strong{font-weight:800;color:#fff}
 .cancel-btn{border-radius:18px}
 @media(max-width:960px){.host-quiz-setup,.waiting-room{grid-template-columns:1fr}}
 
+
+/* ── Quiz Invitations (StudentHome) ──────────────────────── */
+.invitation-panel {
+  border-left: 4px solid var(--k-gold);
+  margin-bottom: 1.5rem;
+}
+.invitation-list {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin-top: .75rem;
+}
+.invitation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  padding: .85rem 1.1rem;
+  flex-wrap: wrap;
+}
+.invitation-info {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+.invitation-title {
+  font-size: 1.05rem;
+  color: #fff;
+}
+.invitation-pin {
+  font-size: .9rem;
+  color: var(--k-gold);
+  letter-spacing: .08em;
+}
+.invitation-actions {
+  display: flex;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+/* Pre-filled PIN hint on Join page */
+.invitation-hint {
+  background: rgba(251,191,36,.12);
+  border: 1px solid rgba(251,191,36,.35);
+  border-radius: 10px;
+  padding: .6rem 1rem;
+  color: #fde68a;
+  font-size: .95rem;
+  margin-bottom: .25rem;
+}

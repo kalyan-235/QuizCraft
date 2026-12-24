@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { requireAuth, optionalAuth, allowRoles } from "../middleware/auth.js";
-import { createSession, createTargetedSession, joinSession, sessionDetails, getResults, getMyResults, waitingRoom, approveStudent, rejectStudent, kickParticipant, endSession } from "../controllers/sessionController.js";
+import { createSession, createTargetedSession, joinSession, sessionDetails, getResults, getMyResults, getMyInvitations, waitingRoom, approveStudent, rejectStudent, kickParticipant, endSession } from "../controllers/sessionController.js";
 const router = Router();
 router.post("/", requireAuth, allowRoles("admin"), (req, res, next) => createSession(req, res).catch(next));
 router.post("/host-targeted", requireAuth, allowRoles("admin"), (req, res, next) => createTargetedSession(req, res).catch(next));
 router.post("/join", optionalAuth, (req, res, next) => joinSession(req, res).catch(next));
-router.get("/my/results", requireAuth, allowRoles("student"), (req, res, next) => getMyResults(req, res).catch(next));
+router.get("/my/results", requireAuth, allowRoles("student", "admin"), (req, res, next) => getMyResults(req, res).catch(next));
+router.get("/my/invitations", requireAuth, allowRoles("student"), (req, res, next) => getMyInvitations(req, res).catch(next));
 router.get("/:id", requireAuth, allowRoles("admin"), sessionDetails);
 router.get("/:sessionId/results", requireAuth, allowRoles("admin"), getResults);
 router.get("/:sessionId/waiting-room", requireAuth, allowRoles("admin"), (req, res, next) => waitingRoom(req, res).catch(next));
