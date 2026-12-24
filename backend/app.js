@@ -14,7 +14,7 @@ app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }), authRo
 app.use("/api/quizzes", quizRoutes);
 app.use("/api/sessions", sessionRoutes);
 app.use("/api/admin", adminRoutes);
-app.get("/api/health", (req, res) => res.json({ status: "ok", service: "QuizCraft API" }));
+app.get("/api/health", (req, res) => res.json({ status: "ok", service: "QuizCraft API", features: { manualQuestionAdvance: true } }));
 app.use(notFound);
 app.use(errorHandler);
 export default app;

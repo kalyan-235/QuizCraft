@@ -2,7 +2,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LogOut, GraduationCap, ShieldCheck, Home, LayoutDashboard, Users, BookOpen, FilePlus2, KeyRound, Radio, UsersRound } from "lucide-react";
 
-export default function Layout({ children, role = "public", mainClassName = "" }) {
+export default function Layout({ children, role = "public", mainClassName = "", guestName = "" }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const theme = role === "admin" ? "admin" : role === "student" ? "student" : "public";
@@ -14,11 +14,11 @@ export default function Layout({ children, role = "public", mainClassName = "" }
     <div className="bg-shapes" aria-hidden="true"><span className="blob blob-a"/><span className="blob blob-b"/><span className="blob blob-c"/><span className="squiggle squiggle-a"/><span className="squiggle squiggle-b"/></div>
     <header className="topbar">
       <Link className="brand" to="/"><span className="brand-mark">Q</span> QuizCraft</Link>
-      <nav className="top-links">{role !== "admin" && user?.role !== "admin" && <Link to="/join">Join a game</Link>}{user ? <><span className="user-chip">{user.name} · {user.role}</span><button className="button button-ghost button-small" onClick={() => { logout(); navigate("/"); }}><LogOut size={15}/> Logout</button></> : <><Link to="/login">Login</Link><Link className="button button-primary button-small" to="/register">Get started</Link></>}</nav>
+      <nav className="top-links">{role !== "admin" && user?.role !== "admin" && <Link className="top-join" to="/join">Join a game</Link>}<span className="user-chip">{user ? <>{user.name}<span className="user-role"> · {user.role}</span></> : guestName ? <>{guestName}<span className="user-role"> · Guest</span></> : "Guest"}</span>{user ? <button className="button button-ghost button-small" onClick={() => { logout(); navigate("/"); }}><LogOut size={15}/> Logout</button> : <><Link to="/login">Login</Link><Link className="button button-primary button-small" to="/register">Get started</Link></>}</nav>
     </header>
-    {role !== "public" && <aside className="sidebar">
+    {role !== "public" && <aside className="sidebar" aria-label={`${role} navigation`}>
       <div className="sidebar-role"><Icon size={18}/><span>{role} workspace</span></div>
-      {links.map(([to, label, LinkIcon]) => <NavLink end key={to} to={to} aria-label={label} className={({isActive}) => `side-link ${isActive ? "active" : ""}`}><LinkIcon size={16}/>{label}</NavLink>)}
+      {links.map(([to, label, LinkIcon]) => <NavLink end key={to} to={to} aria-label={label} className={({isActive}) => `side-link ${isActive ? "active" : ""}`}><LinkIcon size={16}/><span>{label}</span></NavLink>)}
       <div className="sidebar-bottom"><span className="muted">QuizCraft classroom</span></div>
     </aside>}
     <main className={`main-content ${role === "public" ? "public-main" : "dashboard-main"} ${mainClassName}`.trim()}>{children}</main>

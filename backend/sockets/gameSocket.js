@@ -86,11 +86,11 @@ async function questionResults(session, quiz, index) {
     correctIndex: quiz.questions[index].correctIndex,
     options: quiz.questions[index].options,
     counts,
-    revealEndsAt: new Date(session.revealEndsAt).getTime()
+    revealEndsAt: session.revealEndsAt ? new Date(session.revealEndsAt).getTime() : null
   };
 }
 async function sessionSnapshot(session, participantId) {
-  const snapshot = { status: session.status, question: null, results: null };
+  const snapshot = { status: session.status, questionAdvanceMode: session.questionAdvanceMode || "automatic", question: null, results: null };
   if (session.currentQuestionIndex < 0) return snapshot;
   const quiz = await sessionQuiz(session);
   if (session.status === "ACTIVE") {
@@ -135,7 +135,7 @@ function scheduleReveal(io, session) {
     timers.delete(key);
     withSessionLock(key, async () => {
       const current = await QuizSession.findById(key);
-      if (!current || current.status !== "ACTIVE" || current.currentQuestionIndex !== index || current.lastRevealedQuestionIndex !== index) return;
+      if (!current || current.status !== "ACTIVE" || current.questionAdvanceMode === "manual" || current.currentQuestionIndex !== index || current.lastRevealedQuestionIndex !== index) return;
       if (Date.now() < new Date(current.revealEndsAt).getTime()) return scheduleReveal(io, current);
       await startQuestion(io, current, await sessionQuiz(current), index + 1);
     }).catch(e => {
@@ -156,13 +156,15 @@ async function endQuestion(io, sessionId, index) {
   session.leaderboardSnapshot = leaderboard.map(({ pointsEarned, ...row }) => row);
   session.lastRevealedQuestionIndex = index;
   // Persist the phase before broadcasting, then give viewers the full reveal interval.
-  session.revealEndsAt = new Date(Date.now() + REVEAL_DURATION_MS);
+  session.revealEndsAt = session.questionAdvanceMode === "manual" ? undefined : new Date(Date.now() + REVEAL_DURATION_MS);
   await session.save();
-  session.revealEndsAt = new Date(Date.now() + REVEAL_DURATION_MS);
-  results.revealEndsAt = session.revealEndsAt.getTime();
+  if (session.questionAdvanceMode !== "manual") session.revealEndsAt = new Date(Date.now() + REVEAL_DURATION_MS);
+  results.revealEndsAt = session.revealEndsAt ? session.revealEndsAt.getTime() : null;
   io.to(room(sessionId)).emit("question-ended", results);
-  scheduleReveal(io, session);
-  await session.save();
+  if (session.questionAdvanceMode !== "manual") {
+    scheduleReveal(io, session);
+    await session.save();
+  }
   io.to(room(sessionId)).emit("leaderboard-update", leaderboard);
 }
 async function startQuestion(io, session, quiz, index) {
@@ -195,6 +197,7 @@ export async function restoreGameTimers(io) {
   const sessions = await QuizSession.find({ status: "ACTIVE", currentQuestionIndex: { $gte: 0 } });
   for (const session of sessions) {
     if (session.lastRevealedQuestionIndex >= session.currentQuestionIndex) {
+      if (session.questionAdvanceMode === "manual") continue;
       if (!session.revealEndsAt) {
         session.revealEndsAt = new Date(Date.now() + REVEAL_DURATION_MS);
         await session.save();
@@ -354,10 +357,22 @@ export function registerGameSocket(io) {
     });
 
     socket.on("teacher:auto-advance", (_data, ack = () => {}) => {
-      ack({ ok: false, message: "Questions advance automatically after the results" });
+      ack({ ok: false, message: "Question advance mode is selected when creating the room" });
     });
-    socket.on("teacher:next", (_data, ack = () => {}) => {
-      ack({ ok: false, message: "Questions advance automatically after the results" });
+    socket.on("teacher:next", async ({ sessionId, questionIndex } = {}, ack = () => {}) => {
+      try {
+        if (!socket.user || socket.user.role !== "admin") return ack({ ok: false, message: "Admin login required" });
+        if (!sessionId || !Number.isInteger(questionIndex) || questionIndex < 0) return ack({ ok: false, message: "Invalid question" });
+        await withSessionLock(sessionId, async () => {
+          const session = await QuizSession.findById(sessionId);
+          if (!session || session.status !== "ACTIVE" || session.questionAdvanceMode !== "manual" ||
+              session.currentQuestionIndex !== questionIndex || session.lastRevealedQuestionIndex !== questionIndex) {
+            return ack({ ok: false, message: "Cannot advance this question" });
+          }
+          await startQuestion(io, session, await sessionQuiz(session), questionIndex + 1);
+          ack({ ok: true });
+        });
+      } catch (e) { console.error("Could not advance quiz:", e); ack({ ok: false, message: "Could not advance quiz" }); }
     });
 
     socket.on("disconnect", () => { forgetUserSocket(socket); });

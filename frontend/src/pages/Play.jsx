@@ -100,7 +100,7 @@ export default function Play() {
       }
     });
   }
-  return <Layout role="student"><div className="play-wrap">
+  return <Layout role="student" guestName={displayName}><div className="play-wrap">
     {connectionError && <div className="alert" role="alert">{connectionError} <Link to="/join">Return to Join Quiz</Link></div>}
     {approval === "CONNECTING" && !connectionError && <div className="panel center-panel"><h1>Connecting to the room...</h1></div>}
     {approval === "PENDING" && <div className="panel center-panel"><span className="eyebrow">REQUEST SENT</span><h1>Waiting for host approval</h1><p className="muted">The admin will review your request to join.</p><div className="waiting-animation"><Avatar id={avatarId}/></div></div>}

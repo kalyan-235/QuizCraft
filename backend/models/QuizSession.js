@@ -9,6 +9,7 @@ const sessionSchema = new mongoose.Schema({
   status: { type: String, enum: ["WAITING", "ACTIVE", "COMPLETED"], default: "WAITING", index: true },
   currentQuestionIndex: { type: Number, default: -1 },
   autoAdvance: { type: Boolean, default: false },
+  questionAdvanceMode: { type: String, enum: ["automatic", "manual"], default: "automatic" },
   questionStartedAt: Date,
   questionEndsAt: Date,
   revealEndsAt: Date,

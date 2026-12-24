@@ -31,6 +31,8 @@ export async function createSession(req, res) {
 
 export async function createTargetedSession(req, res) {
   if (!req.body.quizId) return res.status(400).json({ message: "Choose a quiz to host" });
+  const questionAdvanceMode = req.body.questionAdvanceMode === undefined ? "automatic" : req.body.questionAdvanceMode;
+  if (!["automatic", "manual"].includes(questionAdvanceMode)) return res.status(400).json({ message: "Choose a valid question advance mode" });
   const joinMode = JOIN_MODES.includes(req.body.joinMode) ? req.body.joinMode : "open";
   let joinLimit = null;
   if (req.body.joinLimit !== undefined && req.body.joinLimit !== null) {
@@ -64,7 +66,7 @@ export async function createTargetedSession(req, res) {
       try {
         session = await QuizSession.create({
           quizId: quiz._id, quizSnapshot: { title: quiz.title, questions: quiz.toObject().questions },
-          teacherId: req.user._id, gamePin, joinMode, joinLimit,
+          teacherId: req.user._id, gamePin, joinMode, joinLimit, questionAdvanceMode,
           targetedStudentIds: joinMode === "targeted" ? existingIds : []
         });
         break;

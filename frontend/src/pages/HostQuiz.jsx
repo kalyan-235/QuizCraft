@@ -8,6 +8,14 @@ import { Radio, Search, X, Copy, Check, Rocket, UserPlus } from "lucide-react";
 
 const MODES = [["open", "Open (anyone)"], ["approval", "Approval required"], ["targeted", "Targeted (invite only)"]];
 
+export async function createHostedSession(client, body) {
+  if (body.questionAdvanceMode === "manual") {
+    const { data } = await client.get("/health");
+    if (data.features?.manualQuestionAdvance !== true) throw new Error("Manual mode needs the latest backend. Update and deploy the backend before hosting.");
+  }
+  return client.post("/sessions/host-targeted", body);
+}
+
 export default function HostQuiz() {
   const navigate = useNavigate();
   const [quizzes, setQuizzes] = useState([]);
@@ -15,6 +23,7 @@ export default function HostQuiz() {
   const [groups, setGroups] = useState([]);
   const [quizId, setQuizId] = useState("");
   const [joinMode, setJoinMode] = useState("open");
+  const [autoAdvance, setAutoAdvance] = useState(true);
   const [limitEnabled, setLimitEnabled] = useState(false);
   const [limit, setLimit] = useState(10);
   const [search, setSearch] = useState("");
@@ -84,10 +93,10 @@ export default function HostQuiz() {
   async function startHosting() {
     setCreating(true); setError("");
     try {
-      const body = { quizId, joinMode, joinLimit: limitEnabled ? Number(limit) : null, targetedStudentIds: selectedIds, groupIds: selectionSource?.groupId ? [selectionSource.groupId] : [] };
-      const { data } = await api.post("/sessions/host-targeted", body);
+      const body = { quizId, joinMode, questionAdvanceMode: autoAdvance ? "automatic" : "manual", joinLimit: limitEnabled ? Number(limit) : null, targetedStudentIds: selectedIds, groupIds: selectionSource?.groupId ? [selectionSource.groupId] : [] };
+      const { data } = await createHostedSession(api, body);
       setSession(data.session);
-    } catch (e) { setError(e.response?.data?.message || "Could not create the room"); }
+    } catch (e) { setError(e.response?.data?.message || e.message || "Could not create the room"); }
     finally { setCreating(false); }
   }
   async function decide(participantId, approve) {
@@ -137,6 +146,7 @@ export default function HostQuiz() {
           <label>Quiz<select value={quizId} onChange={e => setQuizId(e.target.value)}>{quizzes.map(quiz => <option key={quiz._id} value={quiz._id}>{quiz.title} · {quiz.questions?.length ?? 0} questions</option>)}</select></label>
           <div className="mode-options join-mode-pills">{MODES.map(([value, label]) => <label key={value} className={`mode-option join-mode-pill ${joinMode === value ? "is-active" : ""}`}><input type="radio" name="join-mode" checked={joinMode === value} onChange={() => setJoinMode(value)}/><span>{label}</span><small>{value === "open" ? "Anyone with the PIN can join instantly." : value === "approval" ? "You accept each join request." : "Only the students you pick can join."}</small></label>)}</div>
           <div className="limit-row"><label className="student-check-row"><input type="checkbox" checked={limitEnabled} onChange={e => setLimitEnabled(e.target.checked)}/><span><strong>Limit students</strong><small>Stop joins once the room is full</small></span></label>{limitEnabled ? <input type="number" min={1} max={500} value={limit} onChange={e => setLimit(Math.min(500, Math.max(1, Number(e.target.value) || 1)))}/> : <span className="muted">No limit</span>}</div>
+          <label className="student-check-row auto-advance-control"><input type="checkbox" checked={autoAdvance} onChange={e => setAutoAdvance(e.target.checked)}/><span><strong>Automatically advance questions</strong><small>{autoAdvance ? "Next question starts after results" : "Host starts each next question"}</small></span></label>
         </div>
       </div>
       {picksStudents ? <div className="panel setup-panel"><div className="section-heading"><h2>Choose students</h2><span className="count-badge">{selectedIds.length} selected</span></div>
@@ -151,7 +161,7 @@ export default function HostQuiz() {
         {joinMode === "targeted" && !selectedIds.length && <p className="muted">Targeted rooms need at least one selected student.</p>}
       </div> : <div className="panel setup-panel"><div className="section-heading"><h2>Open room</h2><span className="count-badge">Instant joins</span></div><p className="muted">Anyone with the game PIN can join this room. Create student groups first if you want targeted hosting with saved selections.</p><div className="empty-state"><h3>Ready when you are</h3><p>Hit “Start hosting” to generate a PIN for this quiz.</p></div></div>}
       <div className="panel setup-panel"><div className="section-heading"><h2>Launch</h2><span className="muted">{joinMode === "targeted" ? "Invite only" : joinMode === "approval" ? "Approvals on" : "Open room"}</span></div>
-        <div className="launch-summary"><p className="muted">Mode</p><strong>{joinMode === "open" ? "Open (anyone)" : joinMode === "approval" ? "Approval required" : "Targeted (invite only)"}</strong><p className="muted">Join limit</p><strong>{limitEnabled ? `${limit} students` : "No limit"}</strong><p className="muted">Selected students</p><strong>{selectedIds.length}</strong></div>
+        <div className="launch-summary"><p className="muted">Mode</p><strong>{joinMode === "open" ? "Open (anyone)" : joinMode === "approval" ? "Approval required" : "Targeted (invite only)"}</strong><p className="muted">Join limit</p><strong>{limitEnabled ? `${limit} students` : "No limit"}</strong><p className="muted">Selected students</p><strong>{selectedIds.length}</strong><p className="muted">Question advance</p><strong>{autoAdvance ? "Automatic" : "Host controlled"}</strong></div>
         <button className="button button-primary" disabled={!quizId || creating || (joinMode === "targeted" && !selectedIds.length)} onClick={startHosting}>{creating ? "Creating room..." : "Start hosting"} <Rocket size={15}/></button>
       </div>
     </div> : <div className="panel host-panel host-quiz-waiting">

@@ -35,6 +35,9 @@ test("question results show anonymous option counts and the correct answer", asy
   assert.match(html, /height:100%/);
   assert.match(html, /height:50%/);
   assert.doesNotMatch(html, /Alice|Bob|Cara/);
+  const manual = renderToStaticMarkup(React.createElement(QuestionResults, { results: { ...results, revealEndsAt: null } }));
+  assert.match(manual, /Waiting for the host to continue/);
+  assert.doesNotMatch(manual, /Next question.*seconds|class="timer"/);
 });
 
 test("live scoreboard shows cumulative score and points from the last question", async t => {

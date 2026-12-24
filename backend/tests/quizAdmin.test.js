@@ -96,6 +96,8 @@ test("quiz creation is admin-only and teacher registration is disabled", async t
   await new Promise(resolve => server.once("listening", resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}/api`;
+  const health = await (await fetch(`${base}/health`)).json();
+  assert.equal(health.features.manualQuestionAdvance, true);
   const postQuiz = role => fetch(`${base}/quizzes`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt.sign({ sub: role, role }, process.env.JWT_SECRET)}` },

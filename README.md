@@ -45,7 +45,9 @@ For Vercel, use `frontend` as the root directory. The checked-in `frontend/.env.
 Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `backend/.env`, then run `npm run seed:admin`. Admin registration is intentionally not public.
 
 ## Live quiz flow
-Admin creates a quiz and sets one time limit per question → admin hosts it and shares the six-digit PIN → students pick one of 24 avatars and request to join → admin accepts or declines requests and starts the quiz → during each question students see their own previous score and the closest player with a higher score → an anonymous option-count graph, personal result and everyone's cumulative scores appear for five seconds → the next question starts automatically → a podium celebrates the winner.
+Admin creates a quiz and sets one time limit per question → admin chooses automatic or host-controlled question advancement, hosts it and shares the six-digit PIN → students pick one of 24 avatars and request to join → admin accepts or declines requests and starts the quiz → during each question students see their own previous score and the closest player with a higher score → an anonymous option-count graph, personal result and everyone's cumulative scores appear → the next question starts automatically after five seconds, or when the host clicks Next question → a podium celebrates the winner. In host-controlled mode, the host clicks Finish quiz after the final question's results.
+
+Manual rooms require the latest backend as well as the latest frontend. If the frontend uses the deployed Render API during local development, deploy the backend changes to Render before creating a manual room.
 
 Admins can edit a quiz and add, change, or remove questions from **Quizzes → Edit**. The chosen time applies to every question. Existing rooms keep the questions and times they had when the room was created; editing is unavailable while a session for that quiz is active. Quizzes with sessions cannot be deleted.
 

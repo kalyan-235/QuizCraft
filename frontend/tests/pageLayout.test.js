@@ -16,13 +16,22 @@ test("home and admin builder present the correct navigation and import controls"
   const { AuthProvider } = await vite.ssrLoadModule("/src/context/AuthContext.jsx");
   const { default: Home } = await vite.ssrLoadModule("/src/pages/Home.jsx");
   const { default: QuizBuilder } = await vite.ssrLoadModule("/src/pages/QuizBuilder.jsx");
-  const render = Component => renderToStaticMarkup(React.createElement(MemoryRouter, null,
-    React.createElement(AuthProvider, null, React.createElement(Component))));
+  const { default: HostQuiz, createHostedSession } = await vite.ssrLoadModule("/src/pages/HostQuiz.jsx");
+  const { default: Layout } = await vite.ssrLoadModule("/src/components/Layout.jsx");
+  const render = (Component, props) => renderToStaticMarkup(React.createElement(MemoryRouter, null,
+    React.createElement(AuthProvider, null, React.createElement(Component, props))));
 
   const home = render(Home);
   assert.match(home, /href="\/join"[^>]*>Join a room/);
   assert.doesNotMatch(home, /HOW IT WORKS|LIVE LEARNING, MADE FUN|Three steps to get started/);
   assert.match(home, /href="\/login"/);
+  assert.match(home, /class="user-chip">Guest<\/span>/);
+  const guest = render(Layout, { role: "student", guestName: "Guest Player" });
+  assert.match(guest, /class="user-chip">Guest Player/);
+  assert.match(guest, /aria-label="student navigation"/);
+
+  user = { name: "Registered Student", role: "student" };
+  assert.match(render(Layout, { role: "student", guestName: "Nickname" }), /class="user-chip">Registered Student/);
 
   user = { name: "Admin", role: "admin" };
   const builder = render(QuizBuilder);
@@ -32,4 +41,21 @@ test("home and admin builder present the correct navigation and import controls"
   assert.match(builder, /Download template/);
   assert.match(builder, /Choose spreadsheets/);
   assert.match(builder, /Choose folder/);
+  const hostSetup = render(HostQuiz);
+  assert.match(hostSetup, /<input type="checkbox" checked=""\/><span><strong>Automatically advance questions<\/strong>/);
+  assert.match(hostSetup, /Question advance<\/p><strong>Automatic<\/strong>/);
+
+  const calls = [];
+  let supported = false;
+  const client = {
+    async get(path) { calls.push(path); return { data: { features: { manualQuestionAdvance: supported } } }; },
+    async post(path, body) { calls.push(path); return { data: { session: body } }; }
+  };
+  await assert.rejects(createHostedSession(client, { questionAdvanceMode: "manual" }), /latest backend/);
+  assert.deepEqual(calls, ["/health"]);
+  supported = true;
+  await createHostedSession(client, { questionAdvanceMode: "manual" });
+  assert.deepEqual(calls.slice(-2), ["/health", "/sessions/host-targeted"]);
+  await createHostedSession(client, { questionAdvanceMode: "automatic" });
+  assert.equal(calls.at(-1), "/sessions/host-targeted");
 });

@@ -45,6 +45,10 @@ test("targeted hosting validates input and merges group members with selected st
   assert.equal(missing.statusCode, 400);
   assert.equal(missing.body.message, "Choose a quiz to host");
 
+  const invalidAdvance = response();
+  await createTargetedSession(request({ quizId: "quiz1", questionAdvanceMode: "invalid" }, { _id: "admin" }, recorder().io), invalidAdvance);
+  assert.equal(invalidAdvance.statusCode, 400);
+
   for (const joinLimit of [0, 501]) {
     const invalid = response();
     await createTargetedSession(request({ quizId: "quiz1", joinMode: "targeted", joinLimit, targetedStudentIds: [ID_A] }, { _id: "admin" }, recorder().io), invalid);
@@ -72,11 +76,12 @@ test("targeted hosting validates input and merges group members with selected st
   t.mock.method(Quiz, "findById", async () => quiz);
 
   const res = response();
-  await createTargetedSession(request({ quizId: "quiz1", joinMode: "targeted", joinLimit: 30, targetedStudentIds: [ID_A, ID_B], groupIds: ["g1"] }, { _id: "admin" }, recorder().io), res);
+  await createTargetedSession(request({ quizId: "quiz1", joinMode: "targeted", joinLimit: 30, questionAdvanceMode: "manual", targetedStudentIds: [ID_A, ID_B], groupIds: ["g1"] }, { _id: "admin" }, recorder().io), res);
   assert.equal(res.statusCode, 201);
   assert.equal(res.body.session._id, "sess1");
   const doc = created.at(-1);
   assert.equal(doc.joinMode, "targeted");
+  assert.equal(doc.questionAdvanceMode, "manual");
   assert.equal(doc.joinLimit, 30);
   assert.equal(doc.targetedStudentIds.length, 3);
   for (const id of [ID_A, ID_B, ID_C]) assert.ok(doc.targetedStudentIds.includes(id));
@@ -88,6 +93,7 @@ test("targeted hosting validates input and merges group members with selected st
   await createTargetedSession(request({ quizId: "quiz1", joinMode: "nonsense" }, { _id: "admin" }, recorder().io), fallback);
   assert.equal(fallback.statusCode, 201);
   assert.equal(created.at(-1).joinMode, "open");
+  assert.equal(created.at(-1).questionAdvanceMode, "automatic");
   assert.deepEqual(created.at(-1).targetedStudentIds, []);
 });
 

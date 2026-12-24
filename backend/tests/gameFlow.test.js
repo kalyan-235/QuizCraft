@@ -224,3 +224,67 @@ test("an expired reveal resumes and completes after a server restart", async t =
   await Promise.race([completion, new Promise((_, reject) => setTimeout(() => reject(new Error("Restore timed out")), 1000))]);
   assert.equal(session.status, "COMPLETED");
 });
+
+test("manual rooms wait for an admin to advance each revealed question", async t => {
+  const session = {
+    _id: "manual-room", quizId: "quiz", teacherId: "admin", status: "WAITING",
+    currentQuestionIndex: -1, lastRevealedQuestionIndex: -1, questionAdvanceMode: "manual",
+    quizSnapshot: { questions: Array.from({ length: 2 }, (_, index) => ({
+      text: `Question ${index + 1}`, options: ["A", "B", "C", "D"], correctIndex: 0, timeLimit: 0.05, points: 1000
+    })) },
+    async save() {}
+  };
+  t.mock.method(QuizSession, "findOne", async filter => filter.status === session.status ? session : null);
+  t.mock.method(QuizSession, "findById", async () => session);
+  t.mock.method(QuizSession, "find", async () => [session]);
+  t.mock.method(Participant, "exists", async () => false);
+  t.mock.method(Participant, "find", () => ({ select() { return this; }, sort() { return this; }, lean: async () => [], then(resolve, reject) { return Promise.resolve([]).then(resolve, reject); } }));
+  t.mock.method(Answer, "find", async () => []);
+  t.mock.method(Result, "findOneAndUpdate", async () => {});
+
+  const events = [];
+  let connect;
+  const io = { use() {}, on(_name, handler) { connect = handler; }, to: () => ({ emit(name, data) { events.push({ name, data }); } }) };
+  registerGameSocket(io);
+  function makeSocket(user) {
+    const handlers = {};
+    connect({ user, data: {}, on(name, handler) { handlers[name] = handler; }, join() {} });
+    return async (name, data) => {
+      let response;
+      await handlers[name](data, value => { response = value; });
+      return response;
+    };
+  }
+  const admin = makeSocket({ sub: "admin", role: "admin" });
+  const student = makeSocket(null);
+  async function waitFor(name, count) {
+    const deadline = Date.now() + 2000;
+    while (events.filter(event => event.name === name).length < count) {
+      if (Date.now() > deadline) throw new Error(`Timed out waiting for ${name}`);
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    return events.filter(event => event.name === name)[count - 1].data;
+  }
+
+  assert.equal((await admin("teacher:start", { sessionId: session._id })).ok, true);
+  assert.equal((await admin("teacher:next", { sessionId: session._id, questionIndex: 0 })).ok, false);
+  const firstResults = await waitFor("question-ended", 1);
+  assert.equal(firstResults.revealEndsAt, null);
+  assert.equal((await student("teacher:next", { sessionId: session._id, questionIndex: 0 })).ok, false);
+  const snapshot = await admin("teacher:host", { sessionId: session._id });
+  assert.equal(snapshot.questionAdvanceMode, "manual");
+  assert.equal(snapshot.results.revealEndsAt, null);
+  session.revealEndsAt = new Date(Date.now() - 1000);
+  await restoreGameTimers(io);
+  await new Promise(resolve => setTimeout(resolve, 5200));
+  assert.equal(session.currentQuestionIndex, 0);
+  session.revealEndsAt = undefined;
+
+  assert.equal((await admin("teacher:next", { sessionId: session._id, questionIndex: 0 })).ok, true);
+  assert.equal(session.currentQuestionIndex, 1);
+  assert.equal((await admin("teacher:next", { sessionId: session._id, questionIndex: 0 })).ok, false);
+  assert.equal((await waitFor("question-ended", 2)).revealEndsAt, null);
+  assert.equal((await admin("teacher:next", { sessionId: session._id, questionIndex: 1 })).ok, true);
+  assert.equal(session.status, "COMPLETED");
+  assert.equal(events.filter(event => event.name === "quiz-completed").length, 1);
+});
