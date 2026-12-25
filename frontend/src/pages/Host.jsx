@@ -3,8 +3,14 @@ import { useParams, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import Leaderboard from "../components/Leaderboard";
 import QuestionResults from "../components/QuestionResults";
+import QuestionOptions from "../components/QuestionOptions";
 import Avatar from "../components/Avatar";
 import { createSocket } from "../socket/socket";
+
+export function HostQuestion({ question }) {
+  return <div className="question-banner"><span className="eyebrow">ON SCREEN NOW</span><h2>{question.text}</h2>{question.imageUrl && <img className="question-preview" src={question.imageUrl} alt="Quiz question"/>}<p className="muted">Question {question.index + 1} of {question.total} · {question.timeLimit} seconds</p><QuestionOptions options={question.options} readOnly/></div>;
+}
+
 export default function Host() {
   const { sessionId } = useParams(); const [params] = useSearchParams(); const pin = params.get("pin");
   const [socket, setSocket] = useState(null); const [connected, setConnected] = useState(false); const [players, setPlayers] = useState([]); const [requests, setRequests] = useState([]); const [deciding, setDeciding] = useState(""); const [question, setQuestion] = useState(null); const [results, setResults] = useState(null); const [leaderboard, setLeaderboard] = useState([]); const [status, setStatus] = useState("WAITING"); const [advanceMode, setAdvanceMode] = useState("automatic"); const [advancing, setAdvancing] = useState(false); const [error, setError] = useState("");
@@ -59,7 +65,7 @@ export default function Host() {
       {status === "WAITING" && <><p className="muted">Accept students before starting the quiz.</p>
         {requests.length > 0 && <div className="join-requests"><h3>Join requests ({requests.length})</h3>{requests.map(p => <div className="join-request" key={p._id}><div className="player-name"><Avatar id={p.avatarId}/><b>{p.displayName}</b></div><div><button className="button button-small button-outline" disabled={!connected || !!deciding} onClick={() => decide(p._id, false)}>Decline</button> <button className="button button-small button-primary" disabled={!connected || !!deciding} onClick={() => decide(p._id, true)}>Accept</button></div></div>)}</div>}
         <h3>Joined players ({players.length})</h3><div className="player-chips">{players.map(p => <span key={p._id}><Avatar id={p.avatarId}/>{p.displayName}</span>)}</div><div className="host-actions"><button className="button button-primary" disabled={!connected || requests.length > 0 || !!deciding} onClick={start}>Start quiz</button></div></>}
-      {question && status === "ACTIVE" && !results && <div className="question-banner"><span className="eyebrow">ON SCREEN NOW</span><h2>{question.text}</h2>{question.imageUrl && <img className="question-preview" src={question.imageUrl} alt="Quiz question"/>}<p className="muted">Question {question.index + 1} of {question.total} · {question.timeLimit} seconds</p></div>}
+      {question && status === "ACTIVE" && !results && <HostQuestion question={question}/>}
       {status === "ACTIVE" && results && advanceMode === "manual" && <div className="host-actions"><button className="button button-primary" disabled={!connected || advancing} onClick={nextQuestion}>{advancing ? "Please wait..." : results.index + 1 === results.total ? "Finish quiz" : "Next question"}</button></div>}
       {status === "COMPLETED" && <h2>Great work! The quiz has finished.</h2>}
     </div>

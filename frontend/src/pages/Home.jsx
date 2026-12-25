@@ -1,17 +1,9 @@
-import { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowRight, Zap, Trophy, LibraryBig, Users } from "lucide-react";
 import Layout from "../components/Layout";
 import Avatar from "../components/Avatar";
-import { useAuth } from "../context/AuthContext";
 
 export default function Home() {
-  const { user, loading } = useAuth();
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (loading || user || localStorage.getItem("quizcraft_token")) return;
-    navigate("/join", { replace: true });
-  }, [loading, user, navigate]);
   return <Layout>
     <section className="hero">
       <span className="eyebrow"><span className="pulse-dot"/> Play, laugh, learn</span>

@@ -8,7 +8,7 @@ export default function Layout({ children, role = "public", mainClassName = "", 
   const theme = role === "admin" ? "admin" : role === "student" ? "student" : "public";
   const links = role === "admin"
     ? [["/admin", "Overview", LayoutDashboard], ["/admin/host-quiz", "Host quiz", Radio], ["/admin/groups", "Groups", UsersRound], ["/admin/users", "Users", Users], ["/admin/quizzes", "Quizzes", BookOpen], ["/admin/quizzes/create", "Create quiz", FilePlus2]]
-    : role === "student" ? [["/student", "Home", Home], ["/join", "Join quiz", KeyRound]] : [];
+    : role === "student" ? [[user ? "/student" : "/", "Home", Home], ["/join", "Join quiz", KeyRound]] : [];
   const Icon = role === "admin" ? ShieldCheck : GraduationCap;
   return <div className={`app-shell theme-${theme}`}>
     <div className="bg-shapes" aria-hidden="true"><span className="blob blob-a"/><span className="blob blob-b"/><span className="blob blob-c"/><span className="squiggle squiggle-a"/><span className="squiggle squiggle-b"/></div>

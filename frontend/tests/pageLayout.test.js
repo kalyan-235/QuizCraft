@@ -29,9 +29,13 @@ test("home and admin builder present the correct navigation and import controls"
   const guest = render(Layout, { role: "student", guestName: "Guest Player" });
   assert.match(guest, /class="user-chip">Guest Player/);
   assert.match(guest, /aria-label="student navigation"/);
+  assert.match(guest, /aria-label="Home"[^>]*href="\/"/);
+  assert.match(guest, /class="brand" href="\/"/);
 
   user = { name: "Registered Student", role: "student" };
-  assert.match(render(Layout, { role: "student", guestName: "Nickname" }), /class="user-chip">Registered Student/);
+  const student = render(Layout, { role: "student", guestName: "Nickname" });
+  assert.match(student, /class="user-chip">Registered Student/);
+  assert.match(student, /aria-label="Home"[^>]*href="\/student"/);
 
   user = { name: "Admin", role: "admin" };
   const builder = render(QuizBuilder);

@@ -29,15 +29,42 @@ test("question results show anonymous option counts and the correct answer", asy
   const html = renderToStaticMarkup(React.createElement(QuestionResults, { results }));
   assert.match(html, /Alpha/);
   assert.match(html, /Option A, 2 answers/);
-  assert.match(html, /Option B, 1 answer, correct answer/);
+  assert.match(html, /Option B, 1 answer, 33\.3% of answers, correct answer/);
   assert.match(html, /Option C, 0 answers/);
   assert.equal((html.match(/result-bar-track/g) || []).length, 4);
-  assert.match(html, /height:100%/);
-  assert.match(html, /height:50%/);
   assert.doesNotMatch(html, /Alice|Bob|Cara/);
   const manual = renderToStaticMarkup(React.createElement(QuestionResults, { results: { ...results, revealEndsAt: null } }));
   assert.match(manual, /Waiting for the host to continue/);
   assert.doesNotMatch(manual, /Next question.*seconds|class="timer"/);
+});
+
+test("result bar heights use only submitted answers as the 100% total", async t => {
+  const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "silent" });
+  t.after(() => vite.close());
+  const { default: QuestionResults } = await vite.ssrLoadModule("/src/components/QuestionResults.jsx");
+  const results = { index: 0, total: 1, correctIndex: 0, options: ["A", "B", "C", "D"], revealEndsAt: null };
+  for (const [counts, expected] of [
+    [[1, 1, 0, 0], [50, 50, 0, 0]],
+    [[10, 15, 5, 20], [20, 30, 10, 40]],
+    [[10, 15, 5, 10], [25, 37.5, 12.5, 25]],
+    [[0, 0, 0, 0], [0, 0, 0, 0]]
+  ]) {
+    const html = renderToStaticMarkup(React.createElement(QuestionResults, { results: { ...results, counts } }));
+    const heights = [...html.matchAll(/class="result-bar option-[^"]+" style="height:([^%]+)%"/g)].map(match => Number(match[1]));
+    assert.deepEqual(heights, expected);
+  }
+});
+
+test("host sees the question and all options without answer buttons", async t => {
+  const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "silent" });
+  t.after(() => vite.close());
+  const { HostQuestion } = await vite.ssrLoadModule("/src/pages/Host.jsx");
+  const question = { index: 0, total: 2, text: "Question text", timeLimit: 20, options: ["Red answer", "Blue answer", "Yellow answer", "Green answer"] };
+  const html = renderToStaticMarkup(React.createElement(HostQuestion, { question }));
+  assert.match(html, /Question text/);
+  for (const option of question.options) assert.ok(html.includes(option));
+  assert.equal((html.match(/role="listitem"/g) || []).length, 4);
+  assert.doesNotMatch(html, /<button/);
 });
 
 test("live scoreboard shows cumulative score and points from the last question", async t => {
